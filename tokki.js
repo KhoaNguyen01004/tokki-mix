@@ -54,7 +54,10 @@ export class Rabbit {
     } else { let d = this.facing - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d)); this.heading += d * near(8, dt); }
     this.turn.rotation.y = this.heading;
     let sum = 0; for (const a of this.all) { if (a === this.cur) a.w += (1 - a.w) * near(10, dt); else if (a.w) { a.w *= 1 - near(10, dt); if (a.w < .005) { a.w = 0; a.stop(); } } sum += a.w; } for (const a of this.all) if (a.w) a.setEffectiveWeight(a.w / sum);
+    // Hai tư thế tay cách nhau gần nửa vòng thì phép hòa có thể đổi chiều đột ngột: giới hạn tốc độ xoay (chạy nhanh nhất cũng chỉ ~740 độ/giây).
+    this.arms ??= ['armL', 'armR'].map(k => ({ o: this.n(k), raw: this.n(k).quaternion.clone(), out: this.n(k).quaternion.clone() })); for (const m of this.arms) m.o.quaternion.copy(m.raw);
     if (!still) this.mix.update(dt); else if (!this.posed) { this.posed = true; this.mix.update(.01); }
+    for (const m of this.arms) { m.raw.copy(m.o.quaternion); if (still) m.out.copy(m.raw); else m.out.rotateTowards(m.raw, 15 * dt); m.o.quaternion.copy(m.out); }
     const L = this.look, k = near(6, dt), free = this.asleep || still ? 0 : 1; L.x += (L.tx * free - L.x) * k; L.y += (L.ty * free - L.y) * k; this.neck.rotation.set(L.y * .32, clamp(L.x * .55 - Math.sin(this.heading) * .25, -.7, .7), 0);
     this.blink -= dt; if (this.blink < 0) this.blink = 1.4 + Math.random() * 3.2; const lid = still || this.eyes !== 'eye' ? 1 : this.blink < .16 ? clamp(Math.abs(this.blink / .08 - 1), .08, 1) : 1; for (const s of 'LR') this.n('eye' + s).scale.y = lid * this.open;
     if (this.talk > 0) this.talk -= dt; if (this.lips) this.lips.scale.y = this.talk > 0 && !still ? .5 + .6 * Math.abs(Math.sin(this.clock * 15) * Math.cos(this.clock * 6.3)) : 1;

@@ -236,6 +236,15 @@ def _(w): return dict(root=dict(r=(5, 3 * S(w), 0)), body=dict(s=sq(.05 + .02 * 
 @wavy("sleep", 110)
 def _(w): return dict(body=dict(s=sq(.05 * S(w))), root=dict(r=(0, 3 * S(w), 0)), head=dict(r=(22 + 3 * S(w), 10, 0)), earL=dict(r=(0, -43 - 3 * S(w), 0)), earR=dict(r=(0, 35 + 3 * S(w), 0)), armL=dict(r=(-20, 4, 0)), armR=dict(r=(-20, -4, 0)))
 
+def paw(s, x, z, w, y=-1.1):
+    """Đặt bàn tay trước mặt tại (x, z): tay ngắn hơn đầu nên dời cả vai theo.
+    Mọi kênh đều rung nhẹ, vì bộ xuất glTF bỏ kênh đứng yên."""
+    k = 1.32 + .012 * S(w); r = (-140 + 1.2 * S(w), -s * (60 + 1.2 * S(w)), 0); z += .006 * S(w); v = Euler(deg(*r)).to_matrix() @ (Vector((s * .37, -.16, -.47)) * k); q = Vector((s * x, y, z)) - v - Vector((s * .40, -.02, 1.04)); return dict(r=r, l=tuple(q), s=(k, k, k))
+@wavy("cover", 60)  # che kín hai mắt, run run vì tò mò
+def _(w): t = .012 * S(3 * w); return dict(armL=paw(-1, .43, 1.97 + t, w), armR=paw(1, .43, 1.97 - t, w), earL=dict(r=(0, -16 - 4 * S(w), 0)), earR=dict(r=(0, 16 + 4 * S(w - .5), 0)))
+@wavy("peek", 60)  # hạ một tay, hé nhìn
+def _(w): t = .02 * S(w); return dict(root=dict(r=(0, -3, 0)), armL=paw(-1, .43, 1.97, w), armR=paw(1, .49, 1.72 + t, w), earL=dict(r=(0, -10, 0)), earR=dict(r=(0, -14 + 6 * S(2 * w), 0)))
+
 O = (0, 0, 0); I = (1, 1, 1)
 keyed("wave", 72, False, root=dict(r=[(0, O), (14, (0, -7, 0)), (56, (0, -7, 0)), (72, O)]), head=dict(r=[(0, O), (14, (0, -11, 0)), (34, (0, -5, 0)), (56, (0, -11, 0)), (72, O)]),
     armR=dict(r=[(0, (0, -10, 0)), (12, (-35, -106, 0)), (21, (-35, -66, 0)), (30, (-35, -106, 0)), (39, (-35, -66, 0)), (48, (-35, -106, 0)), (72, (0, -10, 0))]), armL=dict(r=[(0, (0, 10, 0)), (30, (0, 26, 0)), (72, (0, 10, 0))]),
@@ -278,7 +287,7 @@ if __name__ == "__main__":  # xem nhanh: tư thế và biểu cảm
     import sys
     reset(); P = build(); s = stage(300, 330)
     for i, (c, f, eyes, mouth, props) in enumerate((("call", 8, "happy", "laugh", ["p_mega"]), ("call", 30, "eye", "laugh", ["p_mega"]), ("present", 12, "star", "laugh", []), ("dance", 10, "happy", "mouth", []), ("walk", 6, "eye", "mouth", []), ("run", 4, "squint", "laugh", []),
-            ("surprise", 12, "eye", "oh", []), ("sad", 20, "eye", "pout", []), ("trip", 45, "dizzy", "oh", []), ("cheer", 18, "heart", "laugh", []), ("laugh", 8, "squint", "laugh", []), ("knock", 22, "eye", "mouth", []))):
+            ("surprise", 12, "eye", "oh", []), ("sad", 20, "eye", "pout", []), ("trip", 45, "dizzy", "oh", []), ("cheer", 18, "heart", "laugh", []), ("laugh", 8, "squint", "laugh", []), ("cover", 5, "eye", "mouth", []), ("peek", 5, "eye", "oh", []))):
         dress(P, "bep"); pose(P, c, f)
         for n, o in P.items():
             if n[:2] == "p_": o.hide_render = n not in props
