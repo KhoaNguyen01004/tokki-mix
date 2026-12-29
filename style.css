@@ -384,3 +384,17 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .card-dialog .secret input { padding-right: 54px; }
 .secret .round { position: absolute; right: 2px; top: 2px; background: none; }
 .secret .round:hover { background: var(--blush); }
+/* bàn phím đang mở */
+#login.typing[open] { inset: calc(var(--vt) + 6px) 0 auto; margin: 0 auto; max-height: calc(var(--vh) - 12px); display: flex; flex-direction: column; animation: none; }
+#login.typing .login-art { flex: 1 1 130px; min-height: 84px; height: auto; }
+#login.typing form { flex: none; gap: 3px; padding: 8px 18px 10px; }
+#login.typing :is(h2, .lead, .or, #withGoogle, #loginFlip, .err:empty) { display: none; }
+#login.typing input { min-height: 44px; }
+#login.typing .secret .round { top: 0; }
+#login.typing #loginGo { margin-top: 6px; min-height: 44px; }
+#login.typing .err { min-height: 0; line-height: 1.25; font-size: .92rem; }
+#login.typing form { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 6px; }
+#login.typing :is(.err, #loginGo) { grid-column: 1 / -1; }
+#login.typing #loginGo { margin-top: 0; }
+#login.typing .login-art { flex: 0 1 clamp(66px, calc(var(--vh) - 186px), 230px); min-height: 60px; }
+#login.typing :focus-visible { outline-offset: 0; }
