@@ -2,15 +2,15 @@
 import * as T from './vendor/three.js';
 const { lerp, clamp } = T.MathUtils, V = (x, y, z) => new T.Vector3(x, y, z), TAU = Math.PI * 2;
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = V(0, 0, 0), S = V(1, 1, 1);
-const ramp = (a, b, t) => clamp((t - a) / (b - a), 0, 1), soft = t => t * t * (3 - 2 * t);
+export const ramp = (a, b, t) => clamp((t - a) / (b - a), 0, 1), soft = t => t * t * (3 - 2 * t);
 
 /** Số ngẫu nhiên có hạt giống: mở lại món cũ thì tô trông y như trước. */
 export function rng(seed) { let s = seed >>> 0 || 1; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 const TU = 3; // độ cao món bắt đầu rơi, ngang miệng muôi của Tokki
-const NHE = matchMedia('(max-width: 899px)').matches; // điện thoại: bỏ lớp phủ bóng tốn sức, để dành cho độ nét
-const wet = ({ clearcoat = .3, clearcoatRoughness = .35, ...o } = {}) => (NHE ? new T.MeshStandardMaterial({ ...o, roughness: (o.roughness ?? .42) * (1 - clearcoat * .35) }) : new T.MeshPhysicalMaterial({ roughness: .42, clearcoat, clearcoatRoughness, ...o }));
-const shadow = m => { m.castShadow = m.receiveShadow = true; return m; };
+export const NHE = matchMedia('(max-width: 899px)').matches; // điện thoại: bỏ lớp phủ bóng tốn sức, để dành cho độ nét
+export const wet = ({ clearcoat = .3, clearcoatRoughness = .35, ...o } = {}) => (NHE ? new T.MeshStandardMaterial({ ...o, roughness: (o.roughness ?? .42) * (1 - clearcoat * .35) }) : new T.MeshPhysicalMaterial({ roughness: .42, clearcoat, clearcoatRoughness, ...o }));
+export const shadow = m => { m.castShadow = m.receiveShadow = true; return m; };
 
 /** Lớp nền dưới cơm, mì: nở ngang và nhô dần lên trong lòng tô, không lòi xuống đáy. */
 const rise = (m, k) => { m.visible = k > 0; m.scale.set(Math.max(.001, k), 1, Math.max(.001, k)); m.position.y = (k - 1) * .75; };
@@ -18,7 +18,7 @@ const rise = (m, k) => { m.visible = k > 0; m.scale.set(Math.max(.001, k), 1, Ma
 /** Hộp bo góc: kéo từng đỉnh về lõi hộp rồi đẩy ra một khoảng r. */
 export function hopTron(w, h, d, r, n = 14) { const o = new T.BoxGeometry(w, h, d, n, n, n), p = o.attributes.position, nn = o.attributes.normal, v = V(0, 0, 0), c = V(0, 0, 0), k = (x, m) => clamp(x, -m, m); r = Math.min(r, w / 2, h / 2, d / 2) * .999; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(k(v.x, w / 2 - r), k(v.y, h / 2 - r), k(v.z, d / 2 - r)); v.sub(c); if (v.lengthSq() < 1e-12) v.fromBufferAttribute(nn, i); v.normalize(); nn.setXYZ(i, v.x, v.y, v.z); c.addScaledVector(v, r); p.setXYZ(i, c.x, c.y, c.z); } return o; }
 /** Gộp nhiều khối nhỏ khác màu thành một lưới, đỡ số lần vẽ. ds: [{ geo, mau, p, s, e }] */
-const gop = ds => { const pos = [], nor = [], col = [], idx = [], c = new T.Color(), v = V(0, 0, 0), m = new T.Matrix4(), q = new T.Quaternion(); for (const { geo, mau, p = [0, 0, 0], s = [1, 1, 1], e = [0, 0, 0] } of ds) { const b = pos.length / 3, P0 = geo.attributes.position, N0 = geo.attributes.normal; m.compose(V(...p), q.setFromEuler(E.set(...e)), V(...s)); c.set(mau); for (let i = 0; i < P0.count; i++) { v.fromBufferAttribute(P0, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N0, i); v.set(v.x / s[0], v.y / s[1], v.z / s[2]).applyQuaternion(q).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); } for (const i of geo.index.array) idx.push(b + i); } const g = new T.BufferGeometry(); for (const [k, a] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(a), 3)); g.setIndex(idx); return g; };
+export const gop = ds => { const pos = [], nor = [], col = [], idx = [], c = new T.Color(), v = V(0, 0, 0), m = new T.Matrix4(), q = new T.Quaternion(); for (const { geo, mau, p = [0, 0, 0], s = [1, 1, 1], e = [0, 0, 0] } of ds) { const b = pos.length / 3, P0 = geo.attributes.position, N0 = geo.attributes.normal; m.compose(V(...p), q.setFromEuler(E.set(...e)), V(...s)); c.set(mau); for (let i = 0; i < P0.count; i++) { v.fromBufferAttribute(P0, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N0, i); v.set(v.x / s[0], v.y / s[1], v.z / s[2]).applyQuaternion(q).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); } for (const i of geo.index.array) idx.push(b + i); } const g = new T.BufferGeometry(); for (const [k, a] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(a), 3)); g.setIndex(idx); return g; };
 
 /* ---------- HẠT: cơm, bắp. Đổ thành dòng rồi vun lên. ---------- */
 export function grains({ color = '#f3e6cc', under = '#b39a6c', n = 2200, size = [.05, .046, .088], area, seed = 1 }) {

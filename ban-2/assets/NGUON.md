@@ -16,6 +16,8 @@
 
 Cơm, mì, xà lách, cà rốt, giá, bắp cải, bắp, nấm, phô mai, rong biển, mực, thanh cua, sốt và mè được dựng bằng công thức trong `vatlieu.js`.
 
+Hộp giấy, tô canh, ly nước, gà chiên, sốt áo, bột lắc, rong biển canh, ba chỉ, heo bằm, hành lá và trái cây được dựng bằng công thức trong `dodung.js`.
+
 - Ảnh nhỏ trong `img/mon/` chụp từ các mẫu 3D trên, bằng trang `thu-3d.html`.
 - Tên đường và ranh giới phường toàn TP.HCM: © người đóng góp OpenStreetMap, giấy phép ODbL.
 - Bản đồ: OpenFreeMap, OpenMapTiles, vẽ bằng MapLibre GL JS (BSD-3-Clause, xem `vendor/maplibre-LICENSE.txt`).
