@@ -1,3 +1,5 @@
 README.md
 .claude/
 __pycache__/
+gui-khach/
+.env

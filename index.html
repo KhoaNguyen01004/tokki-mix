@@ -2,148 +2,38 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tokki Mix - Tự phối món Hàn theo ý bạn</title>
-<meta name="description" content="Kéo thả nguyên liệu vào hộp như chơi xếp hình, chọn độ cay, mở hộp cùng thỏ Tokki và sưu tập huy hiệu.">
-<meta name="theme-color" content="#fff4f2">
-<meta property="og:title" content="Tokki Mix - Tự phối món Hàn theo ý bạn">
-<meta property="og:description" content="Kéo thả nguyên liệu vào hộp như chơi xếp hình cùng thỏ Tokki.">
-<meta property="og:image" content="assets/img/combo-lua.webp">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Tokki Mix - Tự phối món Hàn, quán làm rồi giao tận nơi</title>
+<meta name="description" content="Đi qua từng quầy cùng thỏ Tokki, tự chọn cơm, đạm, rau, sốt. Thấy rõ thành phần, dị ứng và kcal trước khi đặt.">
+<meta name="theme-color" content="#fff4ec">
+<meta property="og:title" content="Tokki Mix - Tự phối món Hàn">
+<meta property="og:image" content="assets/img/mon/mon-com.webp">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/hero.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('local').hidden = false })</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<a class="skip" href="#phoi">Tới phần phối món</a>
+<a class="skip" href="#chinh">Tới nội dung chính</a>
 <p id="local" class="local" hidden>Trang cần chạy qua máy chủ cục bộ. Đóng tab này rồi nhấp đúp vào <b>mo-web.bat</b>.</p>
-
-<header class="top">
-  <a class="logo" href="#dau" aria-label="Tokki Mix, về đầu trang"><img src="assets/img/logo.webp" width="760" height="247" alt=""></a>
-  <nav aria-label="Chính" class="links">
-    <a href="#phoi">Phối món</a><a href="#combo">Combo</a><a href="#suutap">Bộ sưu tập</a><a href="#tokki">Về Tokki</a>
-  </nav>
-  <button class="round menu-btn" popovertarget="menu" aria-label="Mở menu"><svg aria-hidden="true"><use href="assets/icons.svg#list"/></svg></button>
-  <button class="me-btn" id="openMe" aria-label="Đăng nhập"><svg aria-hidden="true"><use href="assets/icons.svg#user"/></svg><span>Đăng nhập</span></button>
-  <button class="cart-btn" id="openCart"><svg aria-hidden="true"><use href="assets/icons.svg#handbag"/></svg><span>Giỏ</span> <b id="cartCount">0</b></button>
+<header class="top" id="top">
+  <a class="logo" href="#/" aria-label="Tokki Mix, về trang đầu"><img src="assets/img/logo.webp" width="760" height="247" alt=""></a>
+  <a class="don-btn" id="nutDon" href="#/don" hidden></a>
+  <a class="cart-btn" id="nutGio" href="#/gio"><svg aria-hidden="true"><use href="assets/icons.svg#handbag"/></svg><span>Giỏ</span> <b id="soGio">0</b></a>
 </header>
-<nav id="menu" popover aria-label="Menu di động" class="sheet-menu">
-  <a href="#phoi">Phối món</a><a href="#combo">Combo</a><a href="#suutap">Bộ sưu tập</a><a href="#tokki">Về Tokki</a>
-</nav>
+<main id="chinh" tabindex="-1"><p class="cho">Tokki đang mở cửa quán…</p></main>
 
-<main>
-<section class="hero" id="dau">
-  <div class="hero-text">
-    <h1>Phối món Hàn theo ý bạn</h1>
-    <p>Kéo từng món vào hộp như chơi xếp hình, chọn độ cay, rồi để Tokki bật nắp.</p>
-    <div class="row"><a class="btn" href="#phoi">Phối món ngay</a><a class="btn soft" href="#combo">Xem combo</a></div>
-  </div>
-  <div class="hero-art" id="heroArt">
-    <svg class="cloud" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="222"/><circle cx="514" cy="300" r="58"/><circle cx="495" cy="387" r="58"/><circle cx="443" cy="459" r="58"/><circle cx="366" cy="504" r="58"/><circle cx="278" cy="513" r="58"/><circle cx="193" cy="485" r="58"/><circle cx="127" cy="426" r="58"/><circle cx="91" cy="344" r="58"/><circle cx="91" cy="256" r="58"/><circle cx="127" cy="174" r="58"/><circle cx="193" cy="115" r="58"/><circle cx="278" cy="87" r="58"/><circle cx="366" cy="96" r="58"/><circle cx="443" cy="141" r="58"/><circle cx="495" cy="213" r="58"/></svg>
-    <img id="heroImg" src="assets/img/hero.webp" width="1000" height="1000" alt="Thỏ Tokki đội mũ bếp, một tay cầm điện thoại, một tay bưng hộp cơm" fetchpriority="high">
-    <canvas id="heroCanvas" aria-hidden="true"></canvas>
-    <div class="pitch" id="pitch" hidden><p aria-live="off"></p><button class="mini"></button></div>
-    <button class="round voice" aria-pressed="false" aria-label="Bật tiếng Tokki"><svg aria-hidden="true"><use href="assets/icons.svg#speaker-slash"/></svg></button>
-    <button class="round motion" id="motion" aria-pressed="false" aria-label="Tạm dừng chuyển động"><svg aria-hidden="true"><use href="assets/icons.svg#pause"/></svg></button>
-  </div>
-</section>
-
-<section class="kitchen" id="phoi" aria-labelledby="h-phoi">
-  <div class="stage" id="stage">
-    <div class="say"><p id="say" aria-live="polite">Tokki đang bày bếp…</p><button id="sayDo" class="mini" hidden></button><button class="round voice" aria-pressed="false" aria-label="Bật tiếng Tokki"><svg aria-hidden="true"><use href="assets/icons.svg#speaker-slash"/></svg></button><i class="tail" aria-hidden="true"></i></div>
-    <div class="view" id="kitchenView"><canvas id="kitchen" aria-hidden="true"></canvas></div>
-    <ul id="inbox" class="inbox" aria-label="Món trong hộp. Dùng phím mũi tên để dời, R để xoay, Delete để bỏ ra."></ul>
-    <div class="tools" id="tools"></div>
-  </div>
-  <div class="panel">
-    <h2 id="h-phoi">Chọn món</h2>
-    <div class="tabs" role="tablist" aria-label="Các bước phối món" id="tabs"></div>
-    <div class="tray" id="tray" role="tabpanel" tabindex="-1"></div>
-    <div class="bar"><p>Tạm tính <strong id="sum"></strong></p><button class="btn" id="done">Đậy nắp</button></div>
-  </div>
-</section>
-
-<section class="combos" id="combo" aria-labelledby="h-combo">
-  <h2 id="h-combo">Chưa biết phối gì? Mở hộp sẵn</h2>
-  <p class="lead">Bốn hộp Tokki xếp kín. Mở ra rồi đổi món nào cũng được.</p>
-  <div class="bento" id="combos"></div>
-</section>
-
-<section class="collect" id="suutap" aria-labelledby="h-suutap">
-  <div class="collect-head">
-    <h2 id="h-suutap">Bộ sưu tập</h2>
-    <p class="lead">Mỗi combo mới được cộng điểm. Đủ điểm thì có thêm bạn thỏ vào bếp cùng bạn.</p>
-    <p class="points"><strong id="points">0</strong> điểm <span id="nextUp"></span></p>
-  </div>
-  <ul class="shelf" id="friends"></ul>
-  <h3>Huy hiệu <span id="badgeCount"></span></h3>
-  <ul class="badges" id="badges"></ul>
-</section>
-
-<section class="story" id="tokki" aria-labelledby="h-tokki">
-  <img src="assets/img/logo.webp" width="760" height="247" alt="Logo Tokki Mix" loading="lazy">
-  <div>
-    <h2 id="h-tokki">Ý nghĩa tên gọi Tokki</h2>
-    <p>Tokki là thỏ trong tiếng Hàn, tượng trưng cho sự dễ thương, gần gũi và niềm vui.</p>
-    <p>Mix thể hiện tinh thần sáng tạo, tự do kết hợp món ăn theo sở thích.</p>
-    <p>Tokki luôn mang năng lượng tích cực, đồng hành cùng bạn tự phối những món Hàn theo cách riêng của mình.</p>
-  </div>
-</section>
-</main>
-
-<footer>
-  <div class="parade" aria-hidden="true"><img data-live="sale" src="assets/img/tokki-bep.webp" width="174" height="235" alt="" loading="lazy"></div>
-  <p class="motto">Mix it, Love it!</p>
-  <p>Bản trình diễn, giá món chỉ để minh họa. Mô hình 3D dựng bằng Blender, có dùng <a href="https://kenney.nl/assets/food-kit">Kenney Food Kit</a> (CC0).</p>
-</footer>
-
-<dialog id="magic" class="magic" aria-labelledby="h-magic">
-  <div class="show" id="showView"></div>
-  <div class="prize">
-    <h2 id="h-magic" tabindex="-1">Tokki đang đậy nắp…</h2>
-    <div id="prize" hidden></div>
-  </div>
-</dialog>
-
-<dialog id="cart" class="cart" aria-labelledby="h-cart">
-  <div class="cart-head"><h2 id="h-cart">Giỏ của bạn</h2><button class="round" id="closeCart" aria-label="Đóng giỏ"><svg aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button></div>
-  <div class="cart-body" id="cartBody"></div>
-  <div class="cart-foot" id="cartFoot"></div>
-</dialog>
-
-<dialog id="login" class="card-dialog" aria-labelledby="h-login">
-  <button class="round close" data-close aria-label="Đóng"><svg aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>
-  <div class="login-art" id="loginArt"></div>
-  <form id="loginForm" novalidate>
-    <h2 id="h-login">Vào bếp cùng Tokki</h2>
-    <p class="lead" id="loginLead">Đăng nhập để giữ điểm, huy hiệu và các hộp của riêng bạn trên mọi máy.</p>
-    <button type="button" class="btn soft wide" id="withGoogle" hidden><svg aria-hidden="true"><use href="assets/icons.svg#google-logo"/></svg>Tiếp tục với Google</button>
-    <p class="or" id="or" hidden>hoặc dùng email</p>
-    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="loginErr">
-    <label for="pass">Mật khẩu</label><div class="secret"><input id="pass" name="password" type="password" autocomplete="current-password" minlength="6" required aria-describedby="loginErr"><button type="button" class="round" id="showPass" aria-label="Hiện mật khẩu" aria-pressed="false"><svg aria-hidden="true"><use href="assets/icons.svg#eye-closed"/></svg></button></div>
-    <p class="err" id="loginErr" role="alert"></p>
-    <button class="btn wide" id="loginGo">Đăng nhập</button>
-    <button type="button" class="link" id="loginFlip">Chưa có tài khoản? Tạo mới</button>
+<dialog id="hopDiUng" class="hop" aria-labelledby="h-di-ung">
+  <form method="dialog" id="formDiUng">
+    <h2 id="h-di-ung">Bạn có dị ứng gì không?</h2>
+    <p class="phu">Tokki sẽ khóa các món có chất đó, kể cả dầu mè và sốt mà bếp tự cho vào.</p>
+    <div class="chat" id="dsDiUng"></div>
+    <p class="nho">Lựa chọn này chỉ lưu trên máy của bạn. Bếp dùng chung dụng cụ nên không bảo đảm sạch tuyệt đối. Nếu dị ứng nặng, hãy gọi quán trước khi đặt.</p>
+    <div class="hai"><button class="btn soft" value="khong">Mình không dị ứng</button><button class="btn" value="co" id="luuDiUng" disabled>Lưu lựa chọn</button></div>
   </form>
 </dialog>
-
-<dialog id="me" class="card-dialog me" aria-labelledby="h-me">
-  <button class="round close" data-close aria-label="Đóng"><svg aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>
-  <div class="me-head"><img id="meImg" width="424" height="503" alt=""><div><h2 id="h-me"></h2><p id="meMail"></p></div></div>
-  <ul class="facts" id="facts"></ul>
-  <form id="prefs">
-    <label for="myName">Tokki gọi bạn là</label><input id="myName" name="name" maxlength="40" autocomplete="nickname" required>
-    <fieldset><legend>Bạn ăn cay cỡ nào?</legend><div class="chips" id="prefSpice"></div></fieldset>
-    <fieldset><legend>Khẩu phần</legend><div class="chips"><label><input type="radio" name="diet" value="all" checked><span>Ăn gì cũng được</span></label><label><input type="radio" name="diet" value="veg"><span>Ăn chay</span></label></div></fieldset>
-    <button class="btn wide" id="savePrefs">Lưu khẩu vị</button>
-  </form>
-  <h3>Hộp đã mở</h3><ul class="past" id="pastList"></ul>
-  <div class="row out"><button class="link" id="signOut">Đăng xuất</button><button class="link" id="wipe">Xóa tài khoản</button></div>
-</dialog>
-
 <div id="toast" class="toast" popover="manual" role="status"></div>
 </body>
 </html>

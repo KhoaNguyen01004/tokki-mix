@@ -1,112 +1,79 @@
-// Luật xếp hộp, tính tiền, tính điểm. Không đụng tới giao diện nên kiểm tra được bằng: node test.mjs
-import { MENU } from './menu.js';
-export const { cols: COLS, rows: ROWS, items: ITEMS, groups: GROUPS, combos: COMBOS } = MENU;
-export const FULL = COLS * ROWS;
-export const SPICE = ['Không cay', 'Cay nhẹ', 'Cay vừa', 'Cay nồng', 'Cay xè'];
+// Luật của quán: giá, thành phần, dị ứng, kcal, phí ship, trạng thái đơn. Không đụng giao diện. Kiểm tra: node test.mjs
+// Máy chủ (supabase/schema.sql) tính lại y hệt; trình duyệt chỉ dùng để hiển thị trước.
+import { DI_UNG } from './du-lieu.js';
+export const maOf = o => o.ma ?? o.id;
+export const monOf = (quan, id) => quan.mon.find(m => m.id === id && !m.sap_co);
+const lam1000 = n => Math.round(n / 1000) * 1000;
 
-/** Các ô của món sau khi xoay r lần 90 độ theo chiều kim đồng hồ. */
-export function shapeOf(id, r = 0) {
-  const rows = ITEMS[id].shape.split('/');
-  let w = rows[0].length, h = rows.length;
-  let cells = rows.flatMap((row, y) => [...row].flatMap((c, x) => (c === 'X' ? [[x, y]] : [])));
-  for (let k = 0; k < r % 4; k++) { const H = h; cells = cells.map(([x, y]) => [H - 1 - y, x]); [w, h] = [h, w]; }
-  return { cells, w, h };
+/** pick = { mon, chon: { buoc: [ma] }, bo: [id], cay } -> danh sách thành phần thật sự có trong phần ăn, kể cả phần bếp tự cho. */
+export function thanhPhan(quan, pick) {
+  const mon = monOf(quan, pick.mon), out = [];
+  for (const b of mon.buoc) for (const ma of pick.chon[b.id] ?? []) { const o = b.chon.find(c => maOf(c) === ma), n = o && quan.nguyen_lieu[o.id]; if (n) out.push({ id: o.id, ma, buoc: b.id, ten: o.ten ?? n.ten, g: o.g, sl: o.sl, gia: o.gia ?? 0, n }); }
+  for (const k of mon.kem) if (!(k.bo_duoc && pick.bo?.includes(k.id))) out.push({ id: k.id, ma: k.id, buoc: 'kem', ten: quan.nguyen_lieu[k.id].ten, g: k.g, sl: k.sl, gia: 0, bo_duoc: k.bo_duoc, n: quan.nguyen_lieu[k.id] });
+  return out;
 }
-export const turns = id => (ITEMS[id].shape.includes('.') ? 4 : shapeOf(id).w === shapeOf(id).h ? 1 : 2);
+export const giaMon = (quan, pick) => thanhPhan(quan, pick).reduce((s, p) => s + p.gia, 0);
+export const vonMon = (quan, pick) => Math.round(thanhPhan(quan, pick).reduce((s, p) => s + (p.n.donvi ? p.n.von * (p.sl ?? 1) : p.n.von * p.g / 1000), 0));
+export const giaTu = mon => Math.min(...mon.buoc.find(b => b.id === 'dam').chon.map(o => o.gia));
 
-const key = (x, y) => y * COLS + x;
-export function occupied(box, except) {
-  const map = new Map();
-  for (const p of box) if (p.uid !== except) for (const [x, y] of shapeOf(p.id, p.r).cells) map.set(key(p.x + x, p.y + y), p.uid);
-  return map;
-}
-export function fits(box, id, x, y, r, except) {
-  const map = occupied(box, except);
-  return shapeOf(id, r).cells.every(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && Y >= 0 && X < COLS && Y < ROWS && !map.has(key(X, Y)); });
-}
-/** Chỗ trống đầu tiên, tự thử xoay. */
-export function firstFit(box, id, r = 0) {
-  for (let k = 0; k < turns(id); k++) for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const q = (r + k) % turns(id); if (fits(box, id, x, y, q)) return { x, y, r: q }; }
-  return null;
-}
-/** Thử thả tại (x, y); nếu vướng thì thử các hướng xoay khác ngay chỗ đó. */
-export function dropAt(box, id, x, y, r, except) {
-  for (let k = 0; k < turns(id); k++) {
-    const q = (r + k) % turns(id), s = shapeOf(id, q), X = Math.min(Math.max(x, 0), COLS - s.w), Y = Math.min(Math.max(y, 0), ROWS - s.h);
-    if (fits(box, id, X, Y, q, except)) return { x: X, y: Y, r: q };
+/** Lỗi khiến phần ăn chưa bán được; mảng rỗng là hợp lệ. */
+export function loi(quan, pick) {
+  const mon = monOf(quan, pick.mon), e = []; if (!mon) return [{ buoc: null, chu: 'Món này chưa bán.' }];
+  for (const b of mon.buoc) {
+    const c = pick.chon[b.id] ?? []; if (new Set(c).size !== c.length) e.push({ buoc: b.id, chu: 'Một món bị chọn hai lần.' });
+    if (c.length < b.it) e.push({ buoc: b.id, chu: `Bạn chưa chọn ${b.ten.toLowerCase()}.` }); if (c.length > b.nhieu) e.push({ buoc: b.id, chu: `Chỉ chọn tối đa ${b.nhieu} loại ${b.ten.toLowerCase()}.` });
+    for (const ma of c) { const o = b.chon.find(x => maOf(x) === ma); if (!o) e.push({ buoc: b.id, chu: 'Có món không nằm trong thực đơn.' }); else if (!banDuoc(quan, o.id)) e.push({ buoc: b.id, ma, chu: `${quan.nguyen_lieu[o.id].ten} vừa hết.` }); }
   }
+  for (const id of Object.keys(pick.chon)) if (!mon.buoc.some(b => b.id === id)) e.push({ buoc: null, chu: 'Có bước không nằm trong thực đơn.' });
+  for (const k of mon.kem) if (!k.bo_duoc && !banDuoc(quan, k.id)) e.push({ buoc: null, chu: `${quan.nguyen_lieu[k.id].ten} vừa hết.` });
+  return e;
+}
+/** Chưa khai chất gây dị ứng (di = null) thì không được bán. */
+export const banDuoc = (quan, id) => { const n = quan.nguyen_lieu[id]; return !!n && Array.isArray(n.di) && !n.het; };
+
+/* ---------- dị ứng ---------- */
+export const dinh = (n, diUng) => (n?.di ?? Object.keys(DI_UNG)).filter(d => diUng.includes(d));
+/** Các thành phần đang có mà người ăn dị ứng. */
+export const xungDot = (quan, pick, diUng) => thanhPhan(quan, pick).map(p => ({ ...p, dinh: dinh(p.n, diUng) })).filter(p => p.dinh.length);
+/** Phần bếp tự cho mà dính dị ứng thì tự bỏ ra nếu bỏ được. */
+export function tuBo(quan, pick, diUng) { const mon = monOf(quan, pick.mon), them = mon.kem.filter(k => k.bo_duoc && dinh(quan.nguyen_lieu[k.id], diUng).length).map(k => k.id); return { ...pick, bo: [...new Set([...(pick.bo ?? []), ...them])] }; }
+/** Món không thể làm cho người dị ứng này: trả về lý do, hoặc null nếu làm được. */
+export function chanMon(quan, mon, diUng) {
+  for (const k of mon.kem) { const d = dinh(quan.nguyen_lieu[k.id], diUng); if (!k.bo_duoc && d.length) return { ten: quan.nguyen_lieu[k.id].ten, dinh: d }; }
+  for (const b of mon.buoc) if (b.it && !b.chon.some(o => !dinh(quan.nguyen_lieu[o.id], diUng).length)) return { ten: b.ten, dinh: [...new Set(b.chon.flatMap(o => dinh(quan.nguyen_lieu[o.id], diUng)))] };
   return null;
 }
-export const base = box => box.find(p => ITEMS[p.id].group === 'nen');
-export const filled = box => occupied(box).size;
-export const price = box => box.reduce((s, p) => s + ITEMS[p.id].price, 0);
-export const signature = (box, spice) => box.map(p => p.id).sort().join() + '|' + spice;
+export const chatTrong = (quan, pick) => [...new Set(thanhPhan(quan, pick).flatMap(p => p.n.di ?? []))];
+export const chay = (quan, pick) => thanhPhan(quan, pick).every(p => p.n.chay || p.n.khongAn || p.id === 'trung') ;
 
-let n = 0;
-export const uid = () => `p${Date.now().toString(36)}${(n++).toString(36)}`;
-export const fromCombo = c => c.put.map(([id, x, y, r]) => ({ uid: uid(), id, x, y, r }));
+/** Ước tính dinh dưỡng, làm tròn: kcal tới 10, còn lại tới gam. */
+export function dinhDuong(quan, pick) { const t = [0, 0, 0, 0]; for (const p of thanhPhan(quan, pick)) if (p.n.dd && p.g) p.n.dd.forEach((v, i) => { t[i] += v * p.g / 100; }); return { kcal: Math.round(t[0] / 10) * 10, dam: Math.round(t[1]), bot: Math.round(t[2]), beo: Math.round(t[3]) }; }
 
-/** Lấp kín hộp bằng quay lui, ưu tiên món chưa có. */
-export const MEAT = ['bo', 'ga', 'tom', 'xucxich', 'gim'];
-export function autofill(box, rng = Math.random, veg = false) {
-  const mix = a => a.map(v => [rng(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  const ids = Object.keys(ITEMS).filter(id => !veg || !MEAT.includes(id));
-  const solve = cur => {
-    const map = occupied(cur); let i = 0; while (map.has(i)) i++;
-    if (i >= FULL) return cur;
-    const cx = i % COLS, cy = Math.floor(i / COLS), has = new Set(cur.map(p => p.id));
-    const pool = mix(ids.filter(id => ITEMS[id].group !== 'nen' && (ITEMS[id].group !== 'chinh' || !cur.some(p => ITEMS[p.id].group === 'chinh'))));
-    pool.sort((a, b) => has.has(a) - has.has(b) || (ITEMS[b].group === 'chinh') - (ITEMS[a].group === 'chinh'));
-    for (const id of pool) for (const r of mix([...Array(turns(id)).keys()])) {
-      const [ax, ay] = shapeOf(id, r).cells.reduce((m, c) => (c[1] < m[1] || (c[1] === m[1] && c[0] < m[0]) ? c : m));
-      if (fits(cur, id, cx - ax, cy - ay, r)) { const done = solve([...cur, { uid: uid(), id, x: cx - ax, y: cy - ay, r }]); if (done) return done; }
-    }
-    return null;
-  };
-  if (!base(box)) for (const id of mix(ids.filter(i => ITEMS[i].group === 'nen'))) { const at = firstFit(box, id); if (at) return solve([...box, { uid: uid(), id, ...at }]); }
-  return solve(box);
+/* ---------- giao hàng ---------- */
+export function km([a, b], [c, d]) { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+/** Phí ship theo đường chim bay x hệ số; null khi quá xa. */
+export function phiShip(quan, diem) { const s = quan.ship, d = km(quan.vi_tri, diem) * s.heSo; return d > s.toiDa ? null : { km: Math.round(d * 10) / 10, phi: lam1000(s.dau + Math.max(0, d - s.kmDau) * s.moiKm) }; }
+/** Khoảng phút dự kiến: chờ bếp + làm + chạy xe 20 km/giờ, chừa 10 phút dao động. */
+export function duKien(quan, dangCho, soPhan, quangDuong = 0, ban = 0) { const { phut, song_song } = quan.lam, t = Math.ceil((dangCho + soPhan) / song_song) * phut + quangDuong / 20 * 60 + ban, a = Math.max(10, Math.round(t / 5) * 5); return [a, a + 10]; }
+
+/* ---------- đơn ---------- */
+export const TRANG_THAI = { cho_tra: 'Chờ thanh toán', da_tra: 'Đã trả, chờ bếp nhận', dang_lam: 'Bếp đang làm', xong: 'Đã đóng gói', dang_giao: 'Đang giao', hoan_tat: 'Hoàn tất', da_huy: 'Đã hủy' };
+const DI = { cho_tra: ['da_tra', 'da_huy'], da_tra: ['dang_lam', 'da_huy'], dang_lam: ['xong', 'da_huy'], xong: ['dang_giao', 'hoan_tat'], dang_giao: ['hoan_tat'], hoan_tat: [], da_huy: [] };
+export const duocChuyen = (tu, den, kieu) => DI[tu]?.includes(den) && !(tu === 'xong' && (kieu === 'giao' ? den === 'hoan_tat' : den === 'dang_giao'));
+export const cacBuoc = kieu => ['da_tra', 'dang_lam', 'xong', ...(kieu === 'giao' ? ['dang_giao'] : []), 'hoan_tat'];
+
+/** Các tình huống thanh toán giả lập. `thu` = tiền có vào quán hay không. */
+export const TINH_HUONG = {
+  thanh_cong: { ten: 'Trả thành công', thu: true }, khong_du: { ten: 'Không đủ số dư', loi: 'Tài khoản không đủ số dư. Giỏ của bạn vẫn còn nguyên.' }, tu_choi: { ten: 'Ngân hàng từ chối', loi: 'Ngân hàng từ chối giao dịch. Bạn thử lại hoặc đổi cách trả nha.' },
+  het_han: { ten: 'Mã QR hết hạn', loi: 'Mã QR đã hết hạn. Bấm tạo mã mới để trả tiếp.' }, rot_mang: { ten: 'Trả xong thì rớt mạng', thu: true, mat_mang: true }, hai_lan: { ten: 'Lỡ trả hai lần', thu: true, du: true },
+};
+/** Tính cả giỏ. items: [{ pick, sl }] */
+export function tinhDon(quan, items, kieu, diem) {
+  const tien = items.reduce((s, i) => s + giaMon(quan, i.pick) * i.sl, 0), s = kieu === 'giao' && diem ? phiShip(quan, diem) : null;
+  return { tien, ship: s?.phi ?? 0, km: s?.km ?? 0, tong: tien + (s?.phi ?? 0), xa: kieu === 'giao' && !!diem && !s };
 }
-
-export function nameOf(box, spice) {
-  const same = COMBOS.find(c => c.put.map(p => p[0]).sort().join() === box.map(p => p.id).sort().join());
-  if (same) return same.name;
-  const b = base(box), side = box.find(p => ITEMS[p.id].group === 'chinh') ?? box.find(p => p !== b);
-  return [ITEMS[b.id].name, side && ITEMS[side.id].name.toLowerCase(), SPICE[spice].toLowerCase()].filter(Boolean).join(', ');
-}
-
-const count = (box, id) => box.filter(p => p.id === id).length;
-export const BADGES = [
-  { id: 'dau', icon: 'com', name: 'Hộp đầu tay', how: 'Hoàn tất hộp đầu tiên', ok: () => true },
-  { id: 'khit', icon: 'gim', name: 'Khít rịt', how: `Lấp đầy cả ${FULL} ô`, ok: b => filled(b) === FULL },
-  { id: 'cay', icon: 'kimchi', name: 'Lưỡi thép', how: 'Chọn độ cay cao nhất', ok: (b, s) => s === 4 },
-  { id: 'xanh', icon: 'bongcai', name: 'Team rau', how: 'Ít nhất 4 phần rau, nấm, đậu và không có món thịt cá', ok: b => b.filter(p => ITEMS[p.id].veg).length >= 4 && !b.some(p => ['bo', 'ga', 'tom', 'xucxich'].includes(p.id)) },
-  { id: 'bien', icon: 'tom', name: 'Gió biển', how: 'Có tôm và rong biển trong cùng hộp', ok: b => count(b, 'tom') && count(b, 'rongbien') },
-  { id: 'trung', icon: 'trung', name: 'Hội mê trứng', how: 'Xếp 3 phần trứng', ok: b => count(b, 'trung') >= 3 },
-  { id: 'phomai', icon: 'phomai', name: 'Phô mai kéo sợi', how: 'Tokbokki đi cùng phô mai', ok: b => count(b, 'tok') && count(b, 'phomai') },
-  { id: 'dubo', icon: 'xucxich', name: 'Thử cho biết', how: `Nếm đủ ${Object.keys(ITEMS).length} nguyên liệu`, ok: (b, s, me) => me.tasted.length === Object.keys(ITEMS).length },
-];
-export const FRIENDS = [
-  { id: 'bep', name: 'Tokki Đầu Bếp', need: 0 },
-  { id: 'hauan', name: 'Tokki Háu Ăn', need: 60 },
-  { id: 'yeudoi', name: 'Tokki Yêu Đời', need: 150 },
-  { id: 'cayxe', name: 'Tokki Cay Xè', badge: 'cay' },
-  { id: 'ngunuong', name: 'Tokki Ngủ Nướng', need: 300 },
-];
-export const unlocked = (f, me) => (f.badge ? me.badges.includes(f.badge) : me.points >= f.need);
-export const newcomer = () => ({ points: 0, made: [], tasted: [], badges: [], who: 'bep' });
-
-/** Chốt hộp: trả về hồ sơ mới và phần thưởng. Combo đã làm rồi thì không cộng điểm nữa. */
-export function finish(me, box, spice) {
-  const sig = signature(box, spice), repeat = me.made.includes(sig), ids = [...new Set(box.map(p => p.id))];
-  const fresh = ids.filter(id => !me.tasted.includes(id));
-  const lines = repeat ? [] : [[`${filled(box)} ô đã xếp`, filled(box) * 2], ...(filled(box) === FULL ? [['Hộp kín, không hở ô nào', 15]] : []), ...(fresh.length ? [[`${fresh.length} món mới thử`, fresh.length * 5]] : [])];
-  const next = { ...me, points: me.points + lines.reduce((s, l) => s + l[1], 0), made: repeat ? me.made : [...me.made, sig], tasted: [...me.tasted, ...fresh] };
-  const badges = BADGES.filter(b => !me.badges.includes(b.id) && b.ok(box, spice, next));
-  next.badges = [...me.badges, ...badges.map(b => b.id)];
-  return { me: next, repeat, lines, badges, friends: FRIENDS.filter(f => unlocked(f, next) && !unlocked(f, me)) };
-}
-
-/** Gộp tiến trình lúc chưa đăng nhập vào hồ sơ trên mây. */
-export function merge(a, b) { const u = k => [...new Set([...(a[k] ?? []), ...(b[k] ?? [])])]; return { points: Math.max(a.points ?? 0, b.points ?? 0), made: u('made').slice(-300), tasted: u('tasted').filter(id => ITEMS[id]), badges: u('badges'), who: a.who ?? b.who ?? 'bep' }; }
-/** Món xuất hiện nhiều nhất trong các hộp đã mở. */
-export function favourite(list) { const n = {}; for (const m of list) for (const id of new Set(m.box.map(p => p.id))) n[id] = (n[id] ?? 0) + 1; return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0]; }
+/** Tên ngắn cho phần ăn: "Cơm trộn thịt bò". */
+export const tenPhan = (quan, pick) => { const mon = monOf(quan, pick.mon), d = pick.chon.dam?.[0]; return mon.ten + (d ? ' ' + quan.nguyen_lieu[d].ten.toLowerCase() : ''); };
+export const boDau = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+/** Mã ngẫu nhiên. crypto.randomUUID chỉ có trên https và localhost, còn mở qua địa chỉ Wi-Fi thì phải tự ghép. */
+export const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
