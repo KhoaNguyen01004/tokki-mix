@@ -56,3 +56,13 @@ Các đánh giá có nhãn "Mẫu" là nội dung tự viết để trình diễ
 | `img/danh-gia/canh-1.webp` | [Miyeok-guk.jpg](https://commons.wikimedia.org/wiki/File:Miyeok-guk.jpg) | 국립국어원 | CC BY-SA 2.0 kr |
 | `img/danh-gia/canh-2.webp` | [Miyeok Guk.jpg](https://commons.wikimedia.org/wiki/File:Miyeok_Guk.jpg) | Jaydub666 | CC BY 4.0 |
 | `img/danh-gia/canh-3.webp` | [Korean soup-Miyeokguk-01.jpg](https://commons.wikimedia.org/wiki/File:Korean_soup-Miyeokguk-01.jpg) | karendotcom127 | CC BY 2.0 |
+| `img/danh-gia/canh-4.webp` | [Kimchi jjigae - San Francisco, CA.jpg](https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_San_Francisco,_CA.jpg) | Daderot | CC0 |
+| `img/danh-gia/canh-5.webp` | [Gimchi-jjigae.jpg](https://commons.wikimedia.org/wiki/File:Gimchi-jjigae.jpg) | chomjong | CC BY 2.0 |
+| `img/danh-gia/canh-6.webp` | [Korean stew-Kimchi jjigae-01.jpg](https://commons.wikimedia.org/wiki/File:Korean_stew-Kimchi_jjigae-01.jpg) | by miyagawa | CC BY-SA 2.0 |
+| `img/danh-gia/nuoc-1.webp` | [Matcha Bubble Milk Tea, Apr 2026.jpg](https://commons.wikimedia.org/wiki/File:Matcha_Bubble_Milk_Tea,_Apr_2026.jpg) | Ralff Nestor Nacor | CC BY-SA 4.0 |
+| `img/danh-gia/nuoc-2.webp` | [A bubble tea with tapioca pearls, July 2018.jpg](https://commons.wikimedia.org/wiki/File:A_bubble_tea_with_tapioca_pearls,_July_2018.jpg) | sam651030 from Pixabay | CC0 |
+| `img/danh-gia/nuoc-3.webp` | [Ice Tea (2571858493).jpg](https://commons.wikimedia.org/wiki/File:Ice_Tea_%282571858493%29.jpg) | MzScarlett / A.K.A. Michelle from Missouri | CC BY 2.0 |
+| `img/danh-gia/nuoc-4.webp` | [Iced Tea with Lemon, First Watch, Melbourne, Florida.jpg](https://commons.wikimedia.org/wiki/File:Iced_Tea_with_Lemon,_First_Watch,_Melbourne,_Florida.jpg) | Pokemonprime | CC BY 4.0 |
+| `img/danh-gia/nuoc-5.webp` | [Chanhmuoiglass.jpg](https://commons.wikimedia.org/wiki/File:Chanhmuoiglass.jpg) | Flickr user: Front Studio ( https://www.flickr.com/photos/frontstudio/ ) | CC BY 2.0 |
+| `img/danh-gia/nuoc-6.webp` | [Korean rice punch-Sikhye-01A.jpg](https://commons.wikimedia.org/wiki/File:Korean_rice_punch-Sikhye-01A.jpg) | by gliuoo | CC BY-SA 2.0 |
+| `img/danh-gia/nuoc-7.webp` | [Strawberry Milk in a glass cup..jpg](https://commons.wikimedia.org/wiki/File:Strawberry_Milk_in_a_glass_cup..jpg) | Swarde11 | CC BY-SA 4.0 |
