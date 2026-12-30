@@ -17,6 +17,9 @@
 Cơm, mì, xà lách, cà rốt, giá, bắp cải, bắp, nấm, phô mai, rong biển, mực, thanh cua, sốt và mè được dựng bằng công thức trong `vatlieu.js`.
 
 - Ảnh nhỏ trong `img/mon/` chụp từ các mẫu 3D trên, bằng trang `thu-3d.html`.
-- Tên đường và ranh giới phường: © người đóng góp OpenStreetMap, giấy phép ODbL.
+- Tên đường và ranh giới phường toàn TP.HCM: © người đóng góp OpenStreetMap, giấy phép ODbL.
+- Bản đồ: OpenFreeMap, OpenMapTiles, vẽ bằng MapLibre GL JS (BSD-3-Clause, xem `vendor/maplibre-LICENSE.txt`).
+- Đường đi cho xe máy: Valhalla do FOSSGIS vận hành, dự phòng OSRM. Đây là máy chủ công cộng cho nhu cầu nhỏ; kinh doanh thật phải tự dựng hoặc thuê.
+- `img/xe.webp`: Tokki lái xe máy, tự dựng 3D, chụp bằng `thu-3d.html?chi=xe`.
 - Dinh dưỡng: USDA FoodData Central. Nguyên liệu có `uoc: true` trong `du-lieu.js` chưa đối chiếu lại.
 - Biểu tượng: Phosphor Icons, giấy phép MIT.

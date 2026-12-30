@@ -11,7 +11,7 @@ export function setCalm(v) { calm = v; views.forEach(w => w.wake()); }
 const PHONE = matchMedia('(max-width: 899px)').matches;
 
 const loader = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), kho = {}; let tokki;
-const loadTokki = () => (tokki ??= loader.loadAsync('assets/3d/tokki.glb').then(g => { const plain = new Map(); g.scene.traverse(o => { if (o.isMesh) { if (!plain.has(o.material)) plain.set(o.material, new T.MeshStandardMaterial({ vertexColors: true, roughness: o.material.roughness, metalness: 0 })); o.material = plain.get(o.material); } }); return g; }));
+export const loadTokki = () => (tokki ??= loader.loadAsync('assets/3d/tokki.glb').then(g => { const plain = new Map(); g.scene.traverse(o => { if (o.isMesh) { if (!plain.has(o.material)) plain.set(o.material, new T.MeshStandardMaterial({ vertexColors: true, roughness: o.material.roughness, metalness: 0 })); o.material = plain.get(o.material); } }); return g; }));
 /** Tải một miếng nguyên liệu, đưa về tâm, cạnh dài nhất bằng 1, đáy nằm ở y = 0. Mỗi mẫu chỉ tải một lần. */
 export const mau = id => (kho[id] ??= loader.loadAsync(`assets/3d/mon/${id}.glb`).then(({ scene: g }) => { const b = new T.Box3().setFromObject(g), s = b.getSize(V(0, 0, 0)), c = b.getCenter(V(0, 0, 0)), k = 1 / Math.max(s.x, s.y, s.z), w = new T.Group(); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); g.scale.setScalar(k); w.add(g); w.userData.d = [s.x * k, s.y * k, s.z * k]; return w; }));
 export const taiMau = async looks => { const ids = [...new Set(looks.map(l => l?.m).filter(Boolean))], g = await Promise.all(ids.map(mau)); return Object.fromEntries(ids.map((id, i) => [id, g[i]])); };

@@ -51,8 +51,10 @@ export function dinhDuong(quan, pick) { const t = [0, 0, 0, 0]; for (const p of 
 
 /* ---------- giao hàng ---------- */
 export function km([a, b], [c, d]) { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
-/** Phí ship theo đường chim bay x hệ số; null khi quá xa. */
-export function phiShip(quan, diem) { const s = quan.ship, d = km(quan.vi_tri, diem) * s.heSo; return d > s.toiDa ? null : { km: Math.round(d * 10) / 10, phi: lam1000(s.dau + Math.max(0, d - s.kmDau) * s.moiKm) }; }
+export const TOI_DA_PHAN = 100; // một đơn
+export const demPhan = items => items.reduce((s, i) => s + i.sl, 0), soXe = (quan, phan) => Math.ceil(phan / (quan.ship.moiXe ?? 10));
+/** Phí ship theo đường chim bay x hệ số, nhân số xe; null khi quá xa. mot: phí của một xe. */
+export function phiShip(quan, diem, phan = 1) { const s = quan.ship, d = km(quan.vi_tri, diem) * s.heSo, xe = soXe(quan, phan), mot = lam1000(s.dau + Math.max(0, d - s.kmDau) * s.moiKm); return d > s.toiDa ? null : { km: Math.round(d * 10) / 10, phi: mot * xe, mot, xe }; }
 /** Khoảng phút dự kiến: chờ bếp + làm + chạy xe 20 km/giờ, chừa 10 phút dao động. */
 export function duKien(quan, dangCho, soPhan, quangDuong = 0, ban = 0) { const { phut, song_song } = quan.lam, t = Math.ceil((dangCho + soPhan) / song_song) * phut + quangDuong / 20 * 60 + ban, a = Math.max(10, Math.round(t / 5) * 5); return [a, a + 10]; }
 
@@ -69,7 +71,7 @@ export const TINH_HUONG = {
 };
 /** Tính cả giỏ. items: [{ pick, sl }] */
 export function tinhDon(quan, items, kieu, diem) {
-  const tien = items.reduce((s, i) => s + giaMon(quan, i.pick) * i.sl, 0), s = kieu === 'giao' && diem ? phiShip(quan, diem) : null;
+  const tien = items.reduce((s, i) => s + giaMon(quan, i.pick) * i.sl, 0), s = kieu === 'giao' && diem ? phiShip(quan, diem, demPhan(items)) : null;
   return { tien, ship: s?.phi ?? 0, km: s?.km ?? 0, tong: tien + (s?.phi ?? 0), xa: kieu === 'giao' && !!diem && !s };
 }
 /** Tên ngắn cho phần ăn: "Cơm trộn thịt bò, tôm". */

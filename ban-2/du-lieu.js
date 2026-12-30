@@ -47,8 +47,8 @@ const rau = ['carot', 'dualeo', 'boxoi', 'giado', 'bapcai', 'kimchi'];
 export const QUAN = {
   id: 'tokki', ten: 'Tokki Mix', la_demo: true, dia_chi: 'Điểm mẫu tại Thảo Điền, TP.HCM', vi_tri: [10.8035, 106.7335],
   // Giá một phần = `gia` của tô + `gia` từng món. Tách từ bảng của khách: chọn một món chính thì ra đúng giá cũ.
-  // số tạm, chờ bên khách xác nhận
-  ship: { dau: 15000, kmDau: 2, moiKm: 5000, toiDa: 7, heSo: 1.4 }, lam: { phut: 9, song_song: 3 },
+  // số tạm, chờ bên khách xác nhận. toiDa: đủ phủ hết TP.HCM (gồm Bình Dương, Vũng Tàu cũ). moiXe: một xe máy chở tối đa mấy phần
+  ship: { dau: 15000, kmDau: 2, moiKm: 5000, toiDa: 130, heSo: 1.4, moiXe: 10 }, lam: { phut: 9, song_song: 3 },
   nguyen_lieu: N,
   mon: [
     { id: 'com', ten: 'Cơm trộn', phu: 'Bibimbap', mo_ta: 'Tự chọn nền, món chính, 5 loại rau và sốt.', vat: 'to', gia: 30000, goi_y: { nen: ['com'], dam: ['bo'], rau: ['carot', 'dualeo', 'boxoi', 'giado', 'kimchi'], them: [], sot: ['gochujang'] },
