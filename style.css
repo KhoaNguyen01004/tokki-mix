@@ -38,6 +38,7 @@ svg.i { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
 /* ---------- trang đầu ---------- */
 .mo { padding: clamp(8px, 3vw, 40px) var(--ben) 0; display: grid; gap: 8px 40px; } .mo > div > * + * { margin-top: 14px; } .mo .phu { font-size: 1.1rem; max-width: 42ch; } .mo img { width: min(100%, 560px); margin: -4px auto 0; filter: drop-shadow(0 26px 22px rgb(90 29 18 / .28)); }
 .khoi { padding: 28px var(--ben) 0; } .khoi > h2 { margin-bottom: 14px; }
+.doan.cuon-ngang { display: flex; overflow-x: auto; scrollbar-width: none; } .doan.cuon-ngang label { flex: none; } .doan.cuon-ngang span { white-space: nowrap; padding-inline: 14px; } .nhay { overflow-x: auto; scrollbar-width: none; }
 .nhay { display: flex; gap: 8px; margin: 12px 0 4px; } .nhay .mini { flex: none; } .ten-nhom { font-size: 1.3rem; margin: 22px 0 12px; scroll-margin-top: 80px; } .nhom-ten { margin-top: 12px; font-weight: 800; } .them .nhom-ten + .hai { margin-top: 6px; }
 .mon { display: grid; gap: 14px; } .mon article { background: var(--sua); border-radius: var(--r); padding: 14px; display: grid; grid-template-columns: 116px 1fr; gap: 4px 14px; align-items: center; } .mon img { width: 116px; } .mon .gia { font-weight: 800; color: var(--do); } .mon .hai { grid-column: 1 / -1; margin-top: 8px; } .mon .mo-nhat { opacity: .62; }
 .hai { display: flex; flex-wrap: wrap; gap: 10px; } .hai > * { flex: 1 1 150px; } .chan-trang { padding: 40px var(--ben) max(28px, var(--day)); font-size: .92rem; color: var(--muc-2); }
