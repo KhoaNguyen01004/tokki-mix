@@ -68,10 +68,10 @@ create policy "dong y cua minh" on public.dong_y for select to authenticated usi
 
 -- Tính lại một phần ăn từ thực đơn trên máy chủ. Trình duyệt không được quyết định giá.
 create function rieng.tinh_phan(d jsonb, het text[], pick jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
-declare mon jsonb; b jsonb; o jsonb; k jsonb; n jsonb; c jsonb; m text; sl int; gia int := 0; tp jsonb := '[]'; bo jsonb := '[]';
+declare mon jsonb; b jsonb; o jsonb; k jsonb; n jsonb; c jsonb; m text; sl int; gia int; tp jsonb := '[]'; bo jsonb := '[]';
 begin
   select x into mon from jsonb_array_elements(d->'mon') x where x->>'id' = pick->>'mon' and not coalesce((x->>'sap_co')::boolean, false);
-  if mon is null or jsonb_typeof(pick->'chon') is distinct from 'object' then raise exception 'mon_la'; end if;
+  if mon is null or jsonb_typeof(pick->'chon') is distinct from 'object' then raise exception 'mon_la'; end if; gia := coalesce((mon->>'gia')::int, 0);
   if exists (select 1 from jsonb_object_keys(pick->'chon') x where not exists (select 1 from jsonb_array_elements(mon->'buoc') y where y->>'id' = x)) then raise exception 'mon_la'; end if;
   for b in select * from jsonb_array_elements(mon->'buoc') loop
     c := coalesce(pick->'chon'->(b->>'id'), '[]'); if jsonb_typeof(c) <> 'array' then raise exception 'mon_la'; end if; sl := jsonb_array_length(c);

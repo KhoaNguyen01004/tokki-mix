@@ -8,7 +8,8 @@ const ramp = (a, b, t) => clamp((t - a) / (b - a), 0, 1), soft = t => t * t * (3
 export function rng(seed) { let s = seed >>> 0 || 1; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 const TU = 3; // độ cao món bắt đầu rơi, ngang miệng muôi của Tokki
-const wet = (o = {}) => new T.MeshPhysicalMaterial({ roughness: .42, clearcoat: .3, clearcoatRoughness: .35, ...o });
+const NHE = matchMedia('(max-width: 899px)').matches; // điện thoại: bỏ lớp phủ bóng tốn sức, để dành cho độ nét
+const wet = ({ clearcoat = .3, clearcoatRoughness = .35, ...o } = {}) => (NHE ? new T.MeshStandardMaterial({ ...o, roughness: (o.roughness ?? .42) * (1 - clearcoat * .35) }) : new T.MeshPhysicalMaterial({ roughness: .42, clearcoat, clearcoatRoughness, ...o }));
 const shadow = m => { m.castShadow = m.receiveShadow = true; return m; };
 
 /** Lớp nền dưới cơm, mì: nở ngang và nhô dần lên trong lòng tô, không lòi xuống đáy. */
@@ -16,7 +17,7 @@ const rise = (m, k) => { m.visible = k > 0; m.scale.set(Math.max(.001, k), 1, Ma
 
 /* ---------- HẠT: cơm, bắp. Đổ thành dòng rồi vun lên. ---------- */
 export function grains({ color = '#f3e6cc', under = '#b39a6c', n = 2200, size = [.05, .046, .088], area, seed = 1 }) {
-  const r = rng(seed), g = new T.Group(), geo = new T.SphereGeometry(1, 8, 6), m = shadow(new T.InstancedMesh(geo, wet({ color: '#fff', roughness: .48, clearcoat: .25, emissive: '#6b4a20', emissiveIntensity: .32 }), n)); m.frustumCulled = false;
+  const r = rng(seed), g = new T.Group(), geo = new T.SphereGeometry(1, NHE ? 6 : 8, NHE ? 5 : 6), m = shadow(new T.InstancedMesh(geo, wet({ color: '#fff', roughness: .48, clearcoat: .25, emissive: '#6b4a20', emissiveIntensity: .32 }), n)); m.frustumCulled = false; m.castShadow = !NHE;
   const base = under && shadow(new T.Mesh(area.dome(-.05), new T.MeshStandardMaterial({ color: under, roughness: .95 }))); g.add(m); if (base) g.add(base);
   const c0 = new T.Color(color), c = new T.Color(), at = Array.from({ length: n }, (_, i) => {
     const p = area.pick(r), tilt = .9, deep = r(); c.copy(c0).multiplyScalar(.74 + .26 * deep + r() * .06); m.setColorAt(i, c);
@@ -30,14 +31,14 @@ export function grains({ color = '#f3e6cc', under = '#b39a6c', n = 2200, size = 
 }
 
 /* ---------- SỢI: mì, giá, cà rốt sợi. Thả xuống, cuộn và rũ. ---------- */
-export function strands({ color = '#f0c980', n = 46, r: rad = .042, len = 5, coil = .75, area, seed = 2, seg = 64, sides = 6, gloss = .5, rough = .36, tip, lay, vary = .13, under, flat = 1, cap = 1 }) {
-  const r = rng(seed), pos = [], hang = [], nor = [], along = [], col = [], idx = [], A = new T.Color(color), B = new T.Color(tip ?? color), C = new T.Color();
+export function strands({ color = '#f0c980', n = 46, r: rad = .042, len = 5, coil = .75, area, seed = 2, seg = 64, sides = 6, gloss = .5, rough = .36, tip, lay, vary = .13, under, flat = 1, cap = 1, mau2 }) {
+  const r = rng(seed), pos = [], hang = [], nor = [], along = [], col = [], idx = [], A = new T.Color(color), B = new T.Color(tip ?? color), D2 = new T.Color(mau2 ?? color), C = new T.Color();
   for (let i = 0; i < n; i++) {
     const c = area.pick(r), dir = (lay ?? 0) + (r() - .5) * .7, arc = (r() - .5) * .5, R0 = coil * (.45 + r() * .75), w = r() < .5 ? 1 : -1, a0 = r() * TAU, turns = len / (R0 * 5), lift = r() * area.depth, wob = r() * 9, pts = [];
     for (let k = 0, K = lay === undefined ? 22 : 4; k <= K; k++) { const u = k / K; if (lay !== undefined) { const q = (u - .5) * len * (.8 + .3 * r()), side = arc * (u - .5) ** 2 * 2.4 * len, x = c.x + Math.cos(dir) * q - Math.sin(dir) * side, z = c.z + Math.sin(dir) * q + Math.cos(dir) * side; pts.push(V(x, area.y(x, z) + lift, z)); continue; } const a = a0 + w * u * turns * TAU, q = R0 * (1 + .28 * Math.sin(u * 5 + wob)), lim = area.r * .97; let x = c.x * .72 + Math.cos(a) * q, z = c.z * .72 + Math.sin(a) * q; const h = Math.hypot(x, z); if (h > lim) { x *= lim / h; z *= lim / h; } pts.push(V(x, area.y(x, z) + lift - area.depth * .5 + .06 * Math.sin(u * 14 + wob), z)); }
-    const cv = new T.CatmullRomCurve3(pts), fr = cv.computeFrenetFrames(seg, false), b = pos.length / 3, hx = (r() - .5) * .5, hz = (r() - .5) * .5, sh = 1 - vary * .55 + r() * vary, thick = .78 + r() * .44, fq = 9 + r() * 14;
+    const cv = new T.CatmullRomCurve3(pts), fr = cv.computeFrenetFrames(seg, false), b = pos.length / 3, hx = (r() - .5) * .5, hz = (r() - .5) * .5, sh = 1 - vary * .55 + r() * vary, thick = .78 + r() * .44, pha = mau2 ? (r() < .5 ? r() * .25 : .7 + r() * .3) : 0, fq = 9 + r() * 14;
     for (let j = 0; j <= seg; j++) {
-      const u = j / seg, p = cv.getPointAt(u), taper = Math.min(1, Math.sin(Math.min(u, 1 - u) * Math.PI * 6) * .9 + .25 || .25), k = cap > 1 && u > .9 ? 1 + (cap - 1) * Math.sin(ramp(.9, 1, u) * Math.PI) ** .5 : u > .06 && u < .94 ? 1 : taper; C.copy(A).lerp(B, tip ? ramp(.86, 1, u) : 0).multiplyScalar(sh * (1 + vary * .5 * Math.sin(u * fq + wob)));
+      const u = j / seg, p = cv.getPointAt(u), taper = Math.min(1, Math.sin(Math.min(u, 1 - u) * Math.PI * 6) * .9 + .25 || .25), k = cap > 1 && u > .9 ? 1 + (cap - 1) * Math.sin(ramp(.9, 1, u) * Math.PI) ** .5 : u > .06 && u < .94 ? 1 : taper; C.copy(A).lerp(D2, pha).lerp(B, tip ? ramp(.86, 1, u) : 0).multiplyScalar(sh * (1 + vary * .5 * Math.sin(u * fq + wob)));
       for (let s = 0; s < sides; s++) { const a = s / sides * TAU, nx = fr.normals[j], bx = fr.binormals[j], cs = Math.cos(a), sn = Math.sin(a), x = nx.x * cs + bx.x * sn, y = nx.y * cs + bx.y * sn, z = nx.z * cs + bx.z * sn; pos.push(p.x + x * rad * k * thick, p.y + y * rad * k * thick * flat, p.z + z * rad * k * thick); nor.push(x, y, z); hang.push(hx + cs * rad, 1.6 + u * len, hz + sn * rad); along.push(u, i / n); col.push(C.r, C.g, C.b); }
       if (j < seg) for (let s = 0; s < sides; s++) { const p0 = b + j * sides + s, p1 = b + j * sides + (s + 1) % sides; idx.push(p0, p1, p0 + sides, p1, p1 + sides, p0 + sides); }
     }
@@ -56,7 +57,7 @@ export function pieces({ mesh, at, wobble = 0, seed = 3 }) {
   return { o: g, time: .95, set(t) {
     for (const a of L) {
       const k = ramp(a.d, a.d + .3, t), after = Math.max(0, t - a.d - .3), hop = wobble ? 0 : Math.abs(Math.sin(after * 15)) * .16 * Math.exp(-after * 9), jig = (wobble || .1) * Math.exp(-after * 5.5) * Math.sin(after * 30) * (k === 1 ? 1 : 0);
-      a.o.visible = k > 0; a.o.position.set(a.p.x, lerp(TU, a.p.y, k * k) + hop, a.p.z); a.o.rotation.set(a.e[0] + (1 - k) * a.sp * .5, a.e[1] + (1 - k) * a.sp, a.e[2] + (1 - k) * a.sp * .4); a.o.scale.set(a.s * (1 + jig * .6), a.s * (1 - jig), a.s * (1 + jig * .6));
+      a.o.visible = k > 0; a.o.position.set(a.p.x, lerp(TU, a.p.y, k * k) + hop, a.p.z); a.o.rotation.set(a.e[0] + (1 - k) * a.sp * .5, a.e[1] + (1 - k) * a.sp, a.e[2] + (1 - k) * a.sp * .4); const [X, Y, Z] = Array.isArray(a.s) ? a.s : [a.s, a.s, a.s]; a.o.scale.set(X * (1 + jig * .6), Y * (1 - jig), Z * (1 + jig * .6));
     }
   } };
 }
@@ -85,31 +86,46 @@ export function bowl({ r = 2.15, color = '#1b1918' } = {}) {
 }
 
 /* ---------- XẾP MÓN: từ `look` trong dữ liệu quán ra đúng kiểu vật liệu, đúng chỗ. ---------- */
-const rad = d => d * Math.PI / 180;
-/** Chỗ trong tô: món chính nằm sau bên trái, các món khác lần lượt vòng quanh; trứng ở giữa; sốt phía trước. */
-export const CHO = [235, 140, 40, 185, 350, 300, 95, 268].map(d => ({ a: rad(d), x: Math.cos(rad(d)) * 1.36, z: Math.sin(rad(d)) * 1.36 }));
+const TRONG = 1.88; // món không vượt vòng này (lòng tô rộng 2.04) nên không bao giờ trào
+/** Món cần một chỗ riêng trong tô; các kiểu còn lại phủ cả tô hoặc nằm giữa. */
+export const canCho = look => !['hat', 'mi', 'rau', 'giua'].includes(look.k) && !(look.k === 'rac' && !look.color);
+/** Chia mặt tô cho các món đang có: ít món thì mỗi món trải rộng, nhiều món thì tự thu lại. Trả về chỗ của từng món theo đúng thứ tự.
+    ds: [look]; coTrung: chừa giữa cho trứng. */
+export function chia(ds, coTrung) {
+  const nang = ds.map(l => (l.k === 'sot' ? .5 : l.k === 'rac' ? .7 : l.dam ? 1.25 : 1)), tong = Math.max(nang.reduce((a, b) => a + b, 0), 1.45), r0 = coTrung ? .74 : ds.length < 3 ? .12 : .3; let a = (235 * Math.PI / 180) - nang[0] / tong * Math.PI;
+  return ds.map((l, i) => { const w = nang[i] / tong * TAU, g = a + w / 2, sot = l.k === 'sot'; a += w; if (ds.length === 1 && !coTrung) return { a: g, w: TAU, r0: 0, r1: 1.3, x: 0, z: 0, W: 2.5, T: 2.2 }; const r1 = TRONG, rc = (r0 + r1) / 2 + (sot ? -.05 : .04); return { a: g, w, r0, r1, x: Math.cos(g) * rc, z: Math.sin(g) * rc, W: Math.min(2 * rc * Math.sin(Math.min(w, Math.PI) / 2), 2.7) * .98, T: r1 - r0 }; });
+}
 const vongMuc = () => { const p = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU, r = .34 + .04 * Math.sin(a * 3); return V(Math.cos(a) * r, .03 * Math.sin(a * 2), Math.sin(a) * r); }), g = new T.Group(); g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p, true), 40, .105, 9, true), wet({ color: '#f1e4d3', roughness: .4, clearcoat: .5, emissive: '#7a4a3a', emissiveIntensity: .12 }))); g.children[0].position.y = .1; return g; };
 const thanhCua = () => { const geo = new T.CapsuleGeometry(.1, .62, 4, 12), p = geo.attributes.position, c = new Float32Array(p.count * 3), A = new T.Color('#c92f1c'), B = new T.Color('#fbeee4'), C = new T.Color(); for (let i = 0; i < p.count; i++) { C.copy(B).lerp(A, soft(ramp(-.01, .035, p.getZ(i) * .55 + p.getX(i) * .85)) * (Math.abs(p.getY(i)) < .33 ? 1 : 0)).multiplyScalar(.95 + .05 * Math.sin(p.getY(i) * 60)); c.set([C.r, C.g, C.b], i * 3); } geo.setAttribute('color', new T.BufferAttribute(c, 3)); geo.rotateX(-Math.PI / 2); const g = new T.Group(), m = new T.Mesh(geo, wet({ vertexColors: true, roughness: .5 })); m.position.y = .1; g.add(m); return g; };
-/** lib: các mẫu glb đã tải. cho: { x, z, a }. Trả về { o, time, set(t) } như mọi kiểu ở trên. */
+/** Phô mai bào: sợi hai màu rơi xuống rồi lớp dưới tan chảy, loang ra. */
+function phoMai({ area, x, z, W, T: sau, a, n, seed, chay = true }) {
+  const g = new T.Group(), soi = strands({ area, n, len: .46, seg: 4, sides: 4, r: .046, flat: .8, lay: a + .8, color: '#fff0bd', mau2: '#f2a51e', gloss: .25, rough: .42, vary: .12, seed }); g.add(soi.o); if (!chay) return { o: g, time: 1, set: soi.set };
+  const tan = sauce({ color: '#f6c552', at: [0, 0, 0], size: 1, h: .085, seed, rot: false }); tan.o.position.set(x, area.y(x, z) - .1, z); tan.o.rotation.y = -a + Math.PI / 2; tan.o.scale.set(W * .52, 1, sau * .54); g.add(tan.o);
+  return { o: g, time: 1.5, set(t) { soi.set(t); tan.o.visible = t > .55; if (t > .55) tan.set(t - .55); } };
+}
+/** lib: các mẫu glb đã tải. cho: một chỗ từ chia(), hoặc null với món phủ cả tô. Trả về { o, time, set(t) }. */
 export function bay(look, area, lib, cho, seed = 1) {
-  const { x, z, a } = cho, y = area.y, r = rng(seed * 97), local = (w = .42, up = .13) => ({ ...area, depth: .34, y: (X, Z) => y(X, Z) + up, pick: q => { const h = w * Math.sqrt(q()), b = q() * TAU; return { x: x + Math.cos(b) * h, z: z + Math.sin(b) * h }; } });
-  const ring = (n, w, f) => Array.from({ length: n }, (_, i) => { const b = i / n * TAU + r(), h = i === n - 1 && n > 2 ? 0 : w; return f(x + Math.cos(b) * h, z + Math.sin(b) * h, i, i === n - 1 && n > 2); });
+  const y = area.y, r = rng(seed * 97), c = cho ?? { x: 0, z: 0, a: 0, w: TAU, r0: 0, r1: TRONG, W: 2.6, T: 2.6 }, { x, z, a, W, T: sau } = c, S0 = W * sau, k = (n, lo, hi) => Math.round(clamp(n, lo, hi));
+  /** Vùng đặt món đúng hình múi của chỗ này, vun cao ở giữa. */
+  const mui = (up = .1, vun = .1, bien = .1) => { const tron = c.w >= TAU - .01, dw = Math.max(.12, c.w - bien * 2 / ((c.r0 + c.r1) / 2 || 1)); return { ...area, depth: .3, y: (X, Z) => { const d = Math.hypot(X - x, Z - z) / Math.max(.5, Math.min(W, sau) * .6); return y(X, Z) + up + vun * Math.max(0, 1 - d * d); }, pick: q => { const lo = c.r0 + bien * .6, hi = c.r1 - bien, h = Math.sqrt(q() * (hi * hi - lo * lo) + lo * lo), b = tron ? q() * TAU : a + (q() - .5) * dw; return { x: Math.cos(b) * h, z: Math.sin(b) * h }; } }; };
+  /** Rải miếng rời: cách đều nhau, dư thì chồng lên lớp trên. */
+  const rai = (n, d, f) => { const v = mui(0, 0, d * .42), ds = [], ra = []; for (let i = 0; i < n; i++) { let t, m = -1; for (let j = 0; j < 14; j++) { const p = v.pick(r), g = ds.length ? Math.min(...ds.map(o => Math.hypot(o.x - p.x, o.z - p.z))) : 9; if (g > m) { m = g; t = p; } } const tang = ds.filter(o => Math.hypot(o.x - t.x, o.z - t.z) < d * .62).length; ds.push(t); ra.push(f(t.x, t.z, Math.min(tang, 2), i)); } return ra; };
   switch (look.k) {
     case 'hat': return grains({ area, n: look.n ?? 2200, seed, ...look });
     case 'mi': return strands({ area, n: 84, len: 6, color: '#b8401a', tip: '#a83512', under: '#7a2409', coil: .85, r: .048, gloss: .75, rough: .28, vary: .2, seed, ...look });
     case 'rau': return strands({ area, n: 150, len: 1.5, seg: 12, sides: 5, r: .13, flat: .22, coil: .55, color: '#5f9a35', tip: '#cfe6a0', under: '#4c7a2b', gloss: .2, rough: .55, vary: .5, seed, ...look });
-    case 'soi': return strands({ area: local(), len: .92, seg: 9, sides: 4, lay: a, seed, ...look });
-    case 'bap': return grains({ area: local(.46, .16), n: 120, color: '#f2b51d', under: null, size: [.075, .06, .085], seed });
-    case 'nhum': return pieces({ mesh: lib[look.m], at: [[x, y(x, z) - .09, z, -a + r(), look.s * .92]] });
-    case 'lat': return pieces({ mesh: lib[look.m], at: Array.from({ length: look.n }, (_, i) => { const t = (i - (look.n - 1) / 2) * .27, X = x - Math.sin(a) * t, Z = z + Math.cos(a) * t; return [X, y(X, Z) + .07 + i * .016, Z, i * 1.1, look.s, Math.cos(a) * .3, -Math.sin(a) * .3]; }) });
-    case 'con': return pieces({ mesh: lib[look.m], at: ring(look.n, .36, (X, Z, i, top) => [X, y(X, Z) + (top ? .2 : .03), Z, r() * TAU, look.s, 0, 0]) });
-    case 'khoi': return pieces({ mesh: lib[look.m], wobble: .16, at: ring(look.n, .4, (X, Z, i, top) => [X, y(X, Z) + (top ? .26 : .02), Z, r() * TAU, look.s, 0, 0]) });
-    case 'vong': return pieces({ mesh: vongMuc(), at: ring(look.n, .36, (X, Z, i, top) => [X, y(X, Z) + (top ? .2 : .05) + i * .012, Z, r() * TAU, .85, (r() - .5) * .5, (r() - .5) * .5]) });
-    case 'thanh': return pieces({ mesh: thanhCua(), at: Array.from({ length: look.n }, (_, i) => { const t = (i % 3 - 1) * .23 + (i > 2 ? .11 : 0), X = x - Math.sin(a) * t, Z = z + Math.cos(a) * t; return [X, y(X, Z) + .06 + (i > 2 ? .19 : 0), Z, -a + Math.PI / 2 + (r() - .5) * .2, 1]; }) });
-    case 'chay': return sauce({ color: '#f0b93e', at: [x, y(x, z) + .05, z], size: .62, h: .17, seed });
-    case 'giua': return pieces({ mesh: lib[look.m], at: [[cho.pan ? x : .03, y(0, 0) + .1, cho.pan ? z : .02, .2, look.s]], wobble: .32 });
-    case 'sot': return sauce({ color: look.color, at: cho.pan ? [x, y(0, 0) + .04, z] : [.02, y(0, 1.1) + .13, 1.12], size: cho.pan ? .66 : .4, h: .2, seed });
-    case 'rac': return sprinkle({ color: look.color, size: look.size, n: look.n ?? 90, seed, spots: q => { const p = area.pick(q); return V(p.x * .86, y(p.x * .86, p.z * .86) + .15, p.z * .86); } });
+    case 'soi': return strands({ seg: 9, sides: 4, seed, ...look, area: mui(.08, .16, .16), n: k(look.n * S0 / 1.15, 26, NHE ? 150 : 230), len: clamp(sau * .78, .7, 1.15), lay: a });
+    case 'bap': return grains({ area: mui(.1, .14, .1), n: k(150 * S0, 90, 460), color: '#f2b51d', under: null, size: [.075, .06, .085], seed });
+    case 'nhum': { const m = lib[look.m], d = m.userData.d ?? [1, .4, .8], n = k(W / 1.35, 1, 2), w = W / n * 1.1, t = Math.min(sau * 1.04, w * 1.7); return pieces({ mesh: m, at: Array.from({ length: n }, (_, i) => { const e = (i - (n - 1) / 2) * W / n, X = x - Math.sin(a) * e, Z = z + Math.cos(a) * e; return [X, y(X, Z) - .08, Z, -a + Math.PI / 2 + (i ? Math.PI : 0), [w / d[0], clamp(Math.min(w / d[0], t / d[2]), .8, 1.35), t / d[2]]]; }) }); }
+    case 'lat': { const s = look.s * .94; return pieces({ mesh: lib[look.m], at: rai(k(S0 / (s * s) * 1.7, 3, 18), s, (X, Z, tang, i) => [X, y(X, Z) + .07 + tang * .075 + i * .003, Z, r() * TAU, s, (r() - .5) * .34, (r() - .5) * .34]) }); }
+    case 'con': { const s = look.s * .92; return pieces({ mesh: lib[look.m], at: rai(k(S0 / (s * s) * 1.5, 2, 18), s, (X, Z, tang) => [X, y(X, Z) + .03 + tang * .17, Z, r() * TAU, s, (r() - .5) * .3, (r() - .5) * .3]) }); }
+    case 'khoi': return pieces({ mesh: lib[look.m], wobble: .16, at: rai(k(S0 / .17, 3, 22), .46, (X, Z, tang) => [X, y(X, Z) + .02 + tang * .25, Z, r() * TAU, look.s * .9]) });
+    case 'vong': return pieces({ mesh: vongMuc(), at: rai(k(S0 / .22, 3, 18), .55, (X, Z, tang) => [X, y(X, Z) + .05 + tang * .1, Z, r() * TAU, clamp(Math.min(W, sau) * .85, .6, .82), (r() - .5) * .5, (r() - .5) * .5]) });
+    case 'thanh': return pieces({ mesh: thanhCua(), at: Array.from({ length: k(W / .235, 3, 10) }, (_, i, m) => { const e = (i - (k(W / .235, 3, 10) - 1) / 2) * .235, X = x - Math.sin(a) * e, Z = z + Math.cos(a) * e; return [X, y(X, Z) + .07 + (i % 2) * .05, Z, -a + Math.PI / 2 + (r() - .5) * .16, clamp(sau * .95, .8, 1.25)]; }) });
+    case 'chay': return phoMai({ area: mui(.05, .1, .14), x, z, W, T: sau, a, n: k(95 * S0, 60, NHE ? 190 : 280), seed });
+    case 'giua': return pieces({ mesh: lib[look.m], at: [[.03, y(0, 0) + .12, .02, .2, look.s]], wobble: .32 });
+    case 'sot': return sauce({ color: look.color, at: [x, y(x, z) + .03, z], size: clamp(Math.min(W, sau) * .5, .3, .62), h: .2, seed });
+    case 'rac': return look.color ? sprinkle({ color: look.color, size: look.size, n: k(150 * S0, 90, 420), seed, spots: q => { const v = mui(.05, .05, .08), p = v.pick(q); return V(p.x, v.y(p.x, p.z) + q() * .1, p.z); } }) : sprinkle({ n: 90, seed, spots: q => { const p = area.pick(q); return V(p.x * .86, y(p.x * .86, p.z * .86) + .16 + q() * .1, p.z * .86); } });
   }
 }
 /** Khay inox ở quầy và vùng đặt món bên trong. */
@@ -134,7 +150,7 @@ export const bayKhay = (look, area, lib, seed) => {
     case 'khoi': return xong(pieces({ mesh: lib[look.m], at: rai(9, .95, .62, (x, z, i) => [x, .06 + (i > 5 ? .26 : 0), z, r() * TAU, .42]) }));
     case 'vong': return xong(pieces({ mesh: vongMuc(), at: rai(10, .8, .5, (x, z, i) => [x, .08 + i * .03, z, r() * TAU, .7, (r() - .5) * .4, (r() - .5) * .4]) }));
     case 'thanh': return xong(pieces({ mesh: thanhCua(), at: Array.from({ length: 9 }, (_, i) => [((i % 5) - 2) * .27 + (i > 4 ? .14 : 0), .06 + (i > 4 ? .18 : 0), 0, (r() - .5) * .12, 1.15]) }));
-    case 'chay': return xong(sauce({ color: '#f0b93e', at: [0, .1, 0], size: .62, h: .2, seed }));
+    case 'chay': return xong(phoMai({ area: { ...hop, depth: .34, y: () => .22 }, n: 170, a: 0, seed, chay: false }));
     case 'sot': return xong(sauce({ color: look.color, at: [0, .1, 0], size: .64, h: .2, seed }));
     case 'rac': return xong(sprinkle({ ...look, n: 420, seed, spots: q => { const p = hop.pick(q); return V(p.x * 1.9, .1 + q() * .14, p.z * 1.5); } }));
     case 'giua': return xong(pieces({ mesh: lib[look.m], at: [[0, .1, 0, .2, 1.3]] }));

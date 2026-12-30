@@ -8,6 +8,9 @@ assert.equal(L.giaMon(Q, com), 54000); assert.equal(L.vonMon(Q, com), 34875);
 for (const [d, gia, von] of [['heo', 41000, 26955], ['ga', 38000, 24675], ['tom', 50000, 32475], ['dauhu', 32000, 21075]]) { const p = structuredClone(com); p.chon.dam = [d]; assert.equal(L.giaMon(Q, p), gia); assert.equal(L.vonMon(Q, p), von, d); }
 { const p = goi('mi'); p.chon.dam = ['bo']; p.chon.rau = ['carot', 'dualeo', 'bapcai', 'kimchi']; assert.equal(L.giaMon(Q, p), 73000); assert.equal(L.vonMon(Q, p), 47250); }
 assert.equal(L.giaMon(Q, { ...com, chon: { ...com.chon, them: ['phomai', 'bap'] } }), 62000);
+// nhiều món chính: cộng dồn, tối đa 3
+{ const p = { ...com, chon: { ...com.chon, dam: ['bo', 'tom'] } }; assert.equal(L.giaMon(Q, p), 74000); assert.deepEqual(L.loi(Q, p), []); assert.equal(L.tenPhan(Q, p), 'Cơm trộn thịt bò, tôm'); assert(L.loi(Q, { ...com, chon: { ...com.chon, dam: ['bo', 'tom', 'ga', 'heo'] } }).length); }
+assert.equal(L.giaTu(L.monOf(Q, 'com')), 32000); assert.equal(L.giaTu(L.monOf(Q, 'mi')), 60000);
 
 // số lượng mỗi quầy, món lạ, món hết
 assert.deepEqual(L.loi(Q, com), []); assert.equal(L.loi(Q, { ...com, chon: { ...com.chon, dam: [] } })[0].buoc, 'dam');

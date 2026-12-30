@@ -12,10 +12,9 @@ function chup(o, w, h, goc, tam, xa) {
 }
 const gui = new URLSearchParams(location.search).has('gui'), ra = async (ten, url) => { document.getElementById('ra').insertAdjacentHTML('beforeend', `<figure><img src="${url}" alt=""><figcaption>${ten}</figcaption></figure>`); if (gui) await fetch('http://localhost:5199/' + ten, { method: 'POST', body: url }); };
 const N = Q.nguyen_lieu, lib = await taiMau(Object.values(N).map(n => n.look));
-for (const [id, n] of Object.entries(N)) if (n.look) { const { o, area } = K.khay(), m = K.bayKhay(n.look, area, lib, 4); if (!m) continue; o.add(m); o.rotation.y = -.22; await ra(id, chup(o, 260, 200, 48, .2, 5)); }
+for (const [id, n] of Object.entries(N)) if (n.look) { const { o, area } = K.khay(), m = K.bayKhay(n.look, area, lib, 4); if (!m) continue; o.add(m); o.rotation.y = -.22; await ra(id, chup(o, 390, 300, 48, .2, 4.5)); }
 for (const mon of Q.mon.filter(m => !m.sap_co)) {
-  const { o, area } = K.bowl(), g = new T.Group(); g.add(o); let c = 1; const them = (look, cho) => { const k = K.bay(look, area, lib, cho, c + 11); if (k) { k.set(9); g.add(k.o); } };
-  for (const b of mon.buoc) for (const ma of mon.goi_y[b.id]) { const l = N[b.chon.find(x => maOf(x) === ma).id].look; them(l, ['hat', 'mi', 'rau', 'sot', 'rac'].includes(l.k) ? { x: 0, z: 0, a: 0 } : b.id === 'dam' ? K.CHO[0] : K.CHO[c++]); }
-  for (const k of mon.kem) if (N[k.id].look) them(N[k.id].look, { x: 0, z: 0, a: 0 }); await ra('mon-' + mon.id, chup(g, 900, 760, 50, .78, 11.4));
+  const { o, area } = K.bowl(), g = new T.Group(); g.add(o); const ds = [...mon.buoc.flatMap(b => mon.goi_y[b.id].map(ma => ({ ...N[b.chon.find(x => maOf(x) === ma).id].look, dam: b.id === 'dam' }))), ...mon.kem.map(k => N[k.id].look).filter(Boolean)], co = ds.filter(K.canCho).sort((a, b) => !!b.dam - !!a.dam), cho = K.chia(co, true);
+  ds.forEach((l, i) => { const k = K.bay(l, area, lib, co.includes(l) ? cho[co.indexOf(l)] : null, i + 11); k.set(9); g.add(k.o); }); await ra('mon-' + mon.id, chup(g, 900, 760, 50, .78, 11.4));
 }
 document.getElementById('note').textContent = 'Xong ' + document.querySelectorAll('figure').length + ' ảnh'; window.xong = true;

@@ -46,25 +46,26 @@ const rau = ['carot', 'dualeo', 'boxoi', 'giado', 'bapcai', 'kimchi'];
 
 export const QUAN = {
   id: 'tokki', ten: 'Tokki Mix', la_demo: true, dia_chi: 'Điểm mẫu tại Thảo Điền, TP.HCM', vi_tri: [10.8035, 106.7335],
+  // Giá một phần = `gia` của tô + `gia` từng món. Tách từ bảng của khách: chọn một món chính thì ra đúng giá cũ.
   // số tạm, chờ bên khách xác nhận
   ship: { dau: 15000, kmDau: 2, moiKm: 5000, toiDa: 7, heSo: 1.4 }, lam: { phut: 9, song_song: 3 },
   nguyen_lieu: N,
   mon: [
-    { id: 'com', ten: 'Cơm trộn', phu: 'Bibimbap', mo_ta: 'Tự chọn nền, đạm, 5 loại rau và sốt.', vat: 'to', goi_y: { nen: ['com'], dam: ['bo'], rau: ['carot', 'dualeo', 'boxoi', 'giado', 'kimchi'], them: [], sot: ['gochujang'] },
+    { id: 'com', ten: 'Cơm trộn', phu: 'Bibimbap', mo_ta: 'Tự chọn nền, món chính, 5 loại rau và sốt.', vat: 'to', gia: 30000, goi_y: { nen: ['com'], dam: ['bo'], rau: ['carot', 'dualeo', 'boxoi', 'giado', 'kimchi'], them: [], sot: ['gochujang'] },
       buoc: [
         { id: 'nen', ten: 'Nền', hoi: 'Bạn ăn với cơm gì?', it: 1, nhieu: 1, chon: [{ id: 'com', g: 100 }, { id: 'gaolut', g: 100 }, { id: 'com', ma: 'nuacom', ten: 'Nửa phần cơm', g: 50 }, { id: 'raunen', g: 80 }] },
-        { id: 'dam', ten: 'Món chính', hoi: 'Chọn một món chính nha.', it: 1, nhieu: 1, chon: [{ id: 'bo', g: 60, gia: 54000 }, { id: 'heo', g: 60, gia: 41000 }, { id: 'ga', g: 60, gia: 38000 }, { id: 'tom', g: 60, gia: 50000 }, { id: 'dauhu', g: 60, gia: 32000 }] },
+        { id: 'dam', ten: 'Món chính', hoi: 'Chọn món chính, lấy tới 3 loại nha.', it: 1, nhieu: 3, chon: [{ id: 'bo', g: 60, gia: 24000 }, { id: 'heo', g: 60, gia: 11000 }, { id: 'ga', g: 60, gia: 8000 }, { id: 'tom', g: 60, gia: 20000 }, { id: 'dauhu', g: 60, gia: 2000 }] },
         { id: 'rau', ten: 'Rau', hoi: 'Chọn tới 5 loại rau, đã gồm trong giá.', it: 0, nhieu: 5, chon: rau.map(id => ({ id, g: 25 })) },
-        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đã miệng? Phần này tính thêm tiền.', it: 0, nhieu: 3, chon: [{ id: 'phomai', g: 20, gia: 6000 }, { id: 'bap', g: 25, gia: 2000 }, { id: 'namkim', g: 25, gia: 2000 }, { id: 'rongbien', g: 5, gia: 2000 }] },
-        { id: 'sot', ten: 'Sốt', hoi: 'Sốt nào, cay tới đâu?', it: 0, nhieu: 1, cay: true, chon: [{ id: 'gochujang', g: 30 }, { id: 'bulgogi', g: 20 }] },
+        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đã miệng? Phần này tính thêm tiền.', it: 0, nhieu: 4, chon: [{ id: 'phomai', g: 20, gia: 6000 }, { id: 'bap', g: 25, gia: 2000 }, { id: 'namkim', g: 25, gia: 2000 }, { id: 'rongbien', g: 5, gia: 2000 }] },
+        { id: 'sot', ten: 'Sốt', hoi: 'Sốt nào, cay tới đâu?', it: 0, nhieu: 2, cay: true, chon: [{ id: 'gochujang', g: 30 }, { id: 'bulgogi', g: 20 }] },
       ], kem: [{ id: 'trung', g: 50, sl: 1, bo_duoc: true }, { id: 'daume', g: 5, bo_duoc: true }, { id: 'me', g: 2, bo_duoc: true }, { id: 'hop', sl: 1 }] },
-    { id: 'mi', ten: 'Mì trộn', phu: 'Bibim-myeon', mo_ta: 'Mì dai, sốt cay, thêm rau và topping.', vat: 'to', goi_y: { nen: ['mi'], dam: ['tom'], rau: ['carot', 'dualeo', 'bapcai', 'kimchi'], them: [], sot: ['gochujang'] },
+    { id: 'mi', ten: 'Mì trộn', phu: 'Bibim-myeon', mo_ta: 'Mì dai, sốt cay, thêm rau và topping.', vat: 'to', gia: 53000, goi_y: { nen: ['mi'], dam: ['tom'], rau: ['carot', 'dualeo', 'bapcai', 'kimchi'], them: [], sot: ['gochujang'] },
       buoc: [
         { id: 'nen', ten: 'Mì', hoi: 'Chọn loại mì trước nha.', it: 1, nhieu: 1, chon: [{ id: 'mi', g: 110, sl: 1 }, { id: 'milanh', g: 100 }] },
-        { id: 'dam', ten: 'Món chính', hoi: 'Chọn một món chính nha.', it: 1, nhieu: 1, chon: [{ id: 'bo', g: 50, gia: 73000 }, { id: 'heo', g: 50, gia: 63000 }, { id: 'ga', g: 50, gia: 60000 }, { id: 'tom', g: 50, gia: 70000 }, { id: 'muc', g: 50, gia: 72000 }] },
+        { id: 'dam', ten: 'Món chính', hoi: 'Chọn món chính, lấy tới 3 loại nha.', it: 1, nhieu: 3, chon: [{ id: 'bo', g: 50, gia: 20000 }, { id: 'heo', g: 50, gia: 10000 }, { id: 'ga', g: 50, gia: 7000 }, { id: 'tom', g: 50, gia: 17000 }, { id: 'muc', g: 50, gia: 19000 }] },
         { id: 'rau', ten: 'Rau', hoi: 'Chọn tới 4 loại rau, đã gồm trong giá.', it: 0, nhieu: 4, chon: rau.map(id => ({ id, g: id === 'kimchi' ? 30 : 25 })) },
-        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đã miệng? Phần này tính thêm tiền.', it: 0, nhieu: 3, chon: [{ id: 'phomai', g: 20, gia: 6000 }, { id: 'xucxich', g: 30, gia: 5000 }, { id: 'thanhcua', g: 30, gia: 6000 }, { id: 'namkim', g: 25, gia: 2000 }, { id: 'rongbien', g: 5, gia: 2000 }] },
-        { id: 'sot', ten: 'Sốt', hoi: 'Sốt nào, cay tới đâu?', it: 0, nhieu: 1, cay: true, chon: [{ id: 'gochujang', g: 30 }, { id: 'bulgogi', g: 20 }] },
+        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đã miệng? Phần này tính thêm tiền.', it: 0, nhieu: 5, chon: [{ id: 'phomai', g: 20, gia: 6000 }, { id: 'xucxich', g: 30, gia: 5000 }, { id: 'thanhcua', g: 30, gia: 6000 }, { id: 'namkim', g: 25, gia: 2000 }, { id: 'rongbien', g: 5, gia: 2000 }] },
+        { id: 'sot', ten: 'Sốt', hoi: 'Sốt nào, cay tới đâu?', it: 0, nhieu: 2, cay: true, chon: [{ id: 'gochujang', g: 30 }, { id: 'bulgogi', g: 20 }] },
       ], kem: [{ id: 'trung', g: 50, sl: 1, bo_duoc: true }, { id: 'daume', g: 5, bo_duoc: true }, { id: 'me', g: 2, bo_duoc: true }, { id: 'hop', sl: 1 }] },
     { id: 'kimbap', ten: 'Kimbap', phu: 'Cơm cuộn rong biển', mo_ta: 'Quầy cuộn đang được dựng.', sap_co: true, buoc: [], kem: [] },
   ],

@@ -14,7 +14,7 @@ begin
   foreach e in array array['dinh_di_ung', 'sai_so_luong', 'mon_la', 'xa_qua', 'thieu_lien_he', 'gio_trong'] loop
     begin
       perform public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid()) || case e
-        when 'dinh_di_ung' then '{"di_ung":["me"]}'::jsonb when 'sai_so_luong' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["bo","ga"]'))))
+        when 'dinh_di_ung' then '{"di_ung":["me"]}'::jsonb when 'sai_so_luong' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["bo","ga","heo","tom"]'))))
         when 'mon_la' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["vang"]')))) when 'xa_qua' then '{"dia_chi":{"chu":"12 Đường mẫu","diem":[10.6,106.4]}}'::jsonb
         when 'thieu_lien_he' then '{"sdt":"123"}'::jsonb else '{"mon":[]}'::jsonb end);
       raise exception 'LOT %', e;

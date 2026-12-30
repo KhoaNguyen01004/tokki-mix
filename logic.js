@@ -12,9 +12,9 @@ export function thanhPhan(quan, pick) {
   for (const k of mon.kem) if (!(k.bo_duoc && pick.bo?.includes(k.id))) out.push({ id: k.id, ma: k.id, buoc: 'kem', ten: quan.nguyen_lieu[k.id].ten, g: k.g, sl: k.sl, gia: 0, bo_duoc: k.bo_duoc, n: quan.nguyen_lieu[k.id] });
   return out;
 }
-export const giaMon = (quan, pick) => thanhPhan(quan, pick).reduce((s, p) => s + p.gia, 0);
+export const giaMon = (quan, pick) => thanhPhan(quan, pick).reduce((s, p) => s + p.gia, monOf(quan, pick.mon).gia ?? 0);
 export const vonMon = (quan, pick) => Math.round(thanhPhan(quan, pick).reduce((s, p) => s + (p.n.donvi ? p.n.von * (p.sl ?? 1) : p.n.von * p.g / 1000), 0));
-export const giaTu = mon => Math.min(...mon.buoc.find(b => b.id === 'dam').chon.map(o => o.gia));
+export const giaTu = mon => (mon.gia ?? 0) + Math.min(...mon.buoc.find(b => b.id === 'dam').chon.map(o => o.gia));
 
 /** Lỗi khiến phần ăn chưa bán được; mảng rỗng là hợp lệ. */
 export function loi(quan, pick) {
@@ -72,8 +72,8 @@ export function tinhDon(quan, items, kieu, diem) {
   const tien = items.reduce((s, i) => s + giaMon(quan, i.pick) * i.sl, 0), s = kieu === 'giao' && diem ? phiShip(quan, diem) : null;
   return { tien, ship: s?.phi ?? 0, km: s?.km ?? 0, tong: tien + (s?.phi ?? 0), xa: kieu === 'giao' && !!diem && !s };
 }
-/** Tên ngắn cho phần ăn: "Cơm trộn thịt bò". */
-export const tenPhan = (quan, pick) => { const mon = monOf(quan, pick.mon), d = pick.chon.dam?.[0]; return mon.ten + (d ? ' ' + quan.nguyen_lieu[d].ten.toLowerCase() : ''); };
+/** Tên ngắn cho phần ăn: "Cơm trộn thịt bò, tôm". */
+export const tenPhan = (quan, pick) => { return [monOf(quan, pick.mon).ten, (pick.chon.dam ?? []).map(d => quan.nguyen_lieu[d].ten.toLowerCase()).join(', ')].filter(Boolean).join(' '); };
 export const boDau = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 /** Mã ngẫu nhiên. crypto.randomUUID chỉ có trên https và localhost, còn mở qua địa chỉ Wi-Fi thì phải tự ghép. */
 export const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
