@@ -43,7 +43,8 @@ const may = (db, uid) => { const goi = async (f, a) => { const { data, error } =
   async lay(id) { const [d, m] = await Promise.all([mot(db.from('don').select(COT).eq('id', id).maybeSingle()), mot(db.from('ma_nhan').select('ma').eq('don_id', id).maybeSingle())]); return d && { ...d, ma: m?.ma }; },
   vai: (v, q = 'tokki') => goi('vao_vai_thu', { p_quan: q, p_vai: v }),
   cuaToi: () => mot(db.from('don').select(COT).eq('user_id', uid).order('tao_luc', { ascending: false }).limit(20)),
-  danhGia: () => mot(db.from('danh_gia').select('id, mon, sao, hop, gu, chu, ten, co_anh, pick, duyet, luc').order('luc', { ascending: false }).limit(60)), anhDanhGia: async id => (await mot(db.from('danh_gia').select('anh').eq('id', id).maybeSingle()))?.anh,
+  /** Chỉ bài đã duyệt và bài của mình. Phải lọc ở đây vì ở quán demo ai chạy thử đơn cũng có vai quán, đọc được cả bài chờ duyệt. */
+  async danhGia() { const toi = (await goi('danh_gia_cua_toi')).map(r => r.id), q = db.from('danh_gia').select('id, mon, sao, hop, gu, chu, ten, co_anh, pick, duyet, luc').order('luc', { ascending: false }).limit(60); return mot(toi.length ? q.or(`duyet.eq.true,id.in.(${toi})`) : q.eq('duyet', true)); }, anhDanhGia: async id => (await mot(db.from('danh_gia').select('anh').eq('id', id).maybeSingle()))?.anh,
   daDanhGia: () => goi('danh_gia_cua_toi'), guiDanhGia: p => goi('gui_danh_gia', { p }), xoaDanhGia: id => goi('xoa_danh_gia', { p_id: id }),
   /** Nhận thay đổi tức thì; thêm nhịp hỏi lại 8 giây phòng khi kết nối tức thì bị chặn. */
   nghe(id, f) { const c = db.channel(`don-${id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'don', filter: `id=eq.${id}` }, f).subscribe(), t = setInterval(() => document.hidden || f(), 8000); return () => { clearInterval(t); db.removeChannel(c); }; },
