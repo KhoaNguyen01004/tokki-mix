@@ -11,11 +11,14 @@ begin
   d := public.dat_don(p); assert d.tien = 120000 and d.ship = 21000 and d.tong = 141000, 'gia ' || d.tien || '/' || d.ship; assert d.trang_thai = 'cho_tra';
   d2 := public.dat_don(p); assert d2.id = d.id, 'bam hai lan phai ra mot don';
   -- các đơn sai phải bị chặn
-  foreach e in array array['dinh_di_ung', 'sai_so_luong', 'mon_la', 'xa_qua', 'thieu_lien_he', 'gio_trong'] loop
+  -- đơn nhóm: 12 phần cần 2 xe, dị ứng tính riêng từng người
+  d2 := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid(), 'mon', jsonb_build_array(jsonb_build_object('pick', pick, 'sl', 11, 'cho', 'Lan', 'phong', 'Kế toán', 'di_ung', '["trung"]'::jsonb) || jsonb_build_object('pick', pick || '{"bo":["trung"]}'), jsonb_build_object('pick', pick, 'sl', 1, 'cho', 'Minh'))));
+  assert d2.ship = 42000 and d2.tien = 720000 and d2.di_ung = '{trung}' and d2.mon->0->>'cho' = 'Lan' and d2.mon->0->'di_ung' = '["trung"]' and d2.mon->1->>'di_ung' is null, 'don nhom ' || d2.ship; perform public.chuyen_don(d2.id, 'da_huy');
+  foreach e in array array['dinh_di_ung', 'sai_so_luong', 'qua_nhieu', 'mon_la', 'xa_qua', 'thieu_lien_he', 'gio_trong'] loop
     begin
       perform public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid()) || case e
-        when 'dinh_di_ung' then '{"di_ung":["me"]}'::jsonb when 'sai_so_luong' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["bo","ga","heo","tom"]'))))
-        when 'mon_la' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["vang"]')))) when 'xa_qua' then '{"dia_chi":{"chu":"12 Đường mẫu","diem":[10.6,106.4]}}'::jsonb
+        when 'dinh_di_ung' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', pick), jsonb_build_object('sl', 1, 'pick', pick, 'di_ung', '["me"]'::jsonb))) when 'qua_nhieu' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 50, 'pick', pick), jsonb_build_object('sl', 50, 'pick', pick), jsonb_build_object('sl', 1, 'pick', pick))) when 'sai_so_luong' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["bo","ga","heo","tom"]'))))
+        when 'mon_la' then jsonb_build_object('mon', jsonb_build_array(jsonb_build_object('sl', 1, 'pick', jsonb_set(pick, '{chon,dam}', '["vang"]')))) when 'xa_qua' then '{"dia_chi":{"chu":"12 Đường mẫu","diem":[12.2,109.1]}}'::jsonb
         when 'thieu_lien_he' then '{"sdt":"123"}'::jsonb else '{"mon":[]}'::jsonb end);
       raise exception 'LOT %', e;
     exception when others then if sqlerrm not like e || '%' then raise exception 'mong % nhung ra %', e, sqlerrm; end if; end;
@@ -43,9 +46,9 @@ begin
   d := public.chuyen_don(d.id, 'hoan_tat', ma); assert d.trang_thai = 'hoan_tat' and d.ghim is null, 'chua xoa vi tri'; select count(*) into n from public.don where id = d.id; assert n = 0, 'giao xong nguoi giao van thay don';
   -- hủy sau khi trả thì hoàn đủ; đơn không ai nhận tự hủy; sau 24 giờ xóa thông tin
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
-  d := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid(), 'kieu', 'lay')); assert d.ship = 0 and d.dia_chi is null; perform public.tra_tien_thu(d.id, 'thanh_cong', gen_random_uuid()); d2 := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid())); perform public.tra_tien_thu(d2.id, 'thanh_cong', gen_random_uuid()); perform public.chuyen_don(d2.id, 'da_huy');
+  d := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid(), 'kieu', 'lay', 'mon', jsonb_build_array(jsonb_build_object('pick', pick || '{"bo":["trung"]}', 'sl', 1, 'cho', 'Lan', 'phong', 'Kế toán', 'di_ung', '["trung"]'::jsonb)))); assert d.ship = 0 and d.dia_chi is null; perform public.tra_tien_thu(d.id, 'thanh_cong', gen_random_uuid()); d2 := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid())); perform public.tra_tien_thu(d2.id, 'thanh_cong', gen_random_uuid()); perform public.chuyen_don(d2.id, 'da_huy');
   perform set_config('role', 'postgres', true); update public.don set tra_luc = now() - interval '6 minutes', tao_luc = now() - interval '25 hours' where id = d.id; perform rieng.don_dep(); select * into d from public.don where id = d.id;
-  assert d.trang_thai = 'da_huy' and d.sdt is null and d.ten is null, 'don dep'; select count(*) into n from (select don_id, sum(case ket_qua when 'thu' then so_tien when 'hoan' then -so_tien else 0 end) c from public.thanh_toan where don_id in (d.id, d2.id) group by 1) x where c <> 0; assert n = 0, 'hoan thieu';
+  assert d.trang_thai = 'da_huy' and d.sdt is null and d.ten is null and not (d.mon->0 ?| '{cho,phong,di_ung}'), 'don dep'; select count(*) into n from (select don_id, sum(case ket_qua when 'thu' then so_tien when 'hoan' then -so_tien else 0 end) c from public.thanh_toan where don_id in (d.id, d2.id) group by 1) x where c <> 0; assert n = 0, 'hoan thieu';
   -- món hết và quán tạm ngưng
   update public.quan set het = '{bo}' where id = 'tokki'; begin perform rieng.tinh_phan(data, het, pick) from public.quan where id = 'tokki'; raise exception 'LOT mon het'; exception when others then if sqlerrm not like 'het_mon:Thịt bò%' then raise; end if; end;
   raise exception 'TAT_CA_DAT';

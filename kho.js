@@ -2,7 +2,7 @@
 // Bản tại chỗ dùng chung logic.js, và các tab trên cùng máy vẫn thấy nhau qua localStorage.
 import { QUAN } from './du-lieu.js';
 import * as L from './logic.js';
-const LOI = { chua_vao: 'Chưa vào được phiên khách. Bạn tải lại trang nha.', quan_la: 'Không tìm thấy quán này.', tam_ngung: 'Quán đang tạm ngưng nhận đơn. Bạn quay lại sau ít phút nha.', dat_nhanh_qua: 'Bạn đặt hơi nhanh. Chờ vài phút rồi thử lại nha.', gio_trong: 'Giỏ đang trống.', sai_so_luong: 'Có phần ăn chọn sai số lượng. Bạn mở lại phần đó giúp mình.', mon_la: 'Thực đơn vừa đổi. Bạn mở lại phần ăn để chọn lại nha.', dinh_di_ung: 'Có phần ăn chứa chất bạn dị ứng. Đơn chưa được gửi.', thieu_lien_he: 'Bạn điền tên và số điện thoại 10 số nha.', thieu_dia_chi: 'Bạn chọn đường và nhập số nhà nha.', xa_qua: 'Chỗ này xa quá, quán chưa giao tới được.', khong_co_don: 'Không tìm thấy đơn này.', chuyen_sai: 'Đơn đã sang bước khác rồi.', sai_ma: 'Mã nhận hàng chưa đúng.' };
+const LOI = { chua_vao: 'Chưa vào được phiên khách. Bạn tải lại trang nha.', quan_la: 'Không tìm thấy quán này.', tam_ngung: 'Quán đang tạm ngưng nhận đơn. Bạn quay lại sau ít phút nha.', dat_nhanh_qua: 'Bạn đặt hơi nhanh. Chờ vài phút rồi thử lại nha.', gio_trong: 'Giỏ đang trống.', sai_so_luong: 'Có phần ăn chọn sai số lượng. Bạn mở lại phần đó giúp mình.', mon_la: 'Thực đơn vừa đổi. Bạn mở lại phần ăn để chọn lại nha.', dinh_di_ung: 'Có phần ăn chứa chất bạn dị ứng. Đơn chưa được gửi.', thieu_lien_he: 'Bạn điền tên và số điện thoại 10 số nha.', thieu_dia_chi: 'Bạn chọn đường và nhập số nhà nha.', xa_qua: 'Chỗ này nằm ngoài TP.HCM, quán chưa giao tới được.', qua_nhieu: 'Một đơn nhận tối đa 100 phần. Bạn chia làm nhiều đơn, hoặc gọi quán để đặt trước nha.', khong_co_don: 'Không tìm thấy đơn này.', chuyen_sai: 'Đơn đã sang bước khác rồi.', sai_ma: 'Mã nhận hàng chưa đúng.' };
 export const giaiThich = e => { const m = String(e?.message ?? e); if (m.startsWith('het_mon:')) return `${m.slice(8)} vừa hết. Bạn đổi món khác giúp mình nha.`; return LOI[m] ?? (/fetch|network|Failed/i.test(m) ? 'Mất kết nối. Giỏ của bạn vẫn còn, thử lại nha.' : 'Có lỗi khi gửi đơn. Bạn thử lại nha.'); };
 const loi = m => { throw new Error(m); };
 
@@ -15,10 +15,10 @@ export const TaiCho = {
   ten: 'tai_cho', quan: async () => QUAN,
   async dat(p, q = QUAN) {
     const cu = doc().find(r => r.khoa === p.khoa); if (cu) return cu; if (!p.mon.length) loi('gio_trong');
-    for (const i of p.mon) { const e = L.loi(q, i.pick); if (e.length) loi(e[0].ma ? `het_mon:${q.nguyen_lieu[i.pick.chon[e[0].buoc].find(m => m === e[0].ma)]?.ten ?? 'Một món'}` : e[0].chu.includes('thực đơn') ? 'mon_la' : 'sai_so_luong'); if (p.di_ung && L.xungDot(q, i.pick, p.di_ung).length) loi('dinh_di_ung'); if (!(i.sl >= 1 && i.sl <= 20)) loi('sai_so_luong'); }
+    for (const i of p.mon) { const e = L.loi(q, i.pick); if (e.length) loi(e[0].ma ? `het_mon:${q.nguyen_lieu[i.pick.chon[e[0].buoc].find(m => m === e[0].ma)]?.ten ?? 'Một món'}` : e[0].chu.includes('thực đơn') ? 'mon_la' : 'sai_so_luong'); if (i.di_ung && L.xungDot(q, i.pick, i.di_ung).length) loi('dinh_di_ung'); if (!(i.sl >= 1 && i.sl <= 50)) loi('sai_so_luong'); } if (L.demPhan(p.mon) > L.TOI_DA_PHAN) loi('qua_nhieu');
     if (!p.ten?.trim() || !/^0\d{9}$/.test(p.sdt)) loi('thieu_lien_he'); if (p.kieu === 'giao' && !(p.dia_chi?.chu?.trim().length >= 5 && p.dia_chi.diem)) loi('thieu_dia_chi'); const t = L.tinhDon(q, p.mon, p.kieu, p.dia_chi?.diem); if (t.xa) loi('xa_qua');
-    const nay = new Date(), r = { id: L.uuid(), khoa: p.khoa, so: doc().filter(d => new Date(d.tao_luc).toDateString() === nay.toDateString()).length + 1, quan_id: q.id, kieu: p.kieu, trang_thai: 'cho_tra', ...t, ten: p.ten.trim(), sdt: p.sdt, dia_chi: p.kieu === 'giao' ? p.dia_chi : null, ghim: p.ghim ?? null, di_ung: p.di_ung ?? null, ghi_chu: p.ghi_chu ?? '', tao_luc: nay.toISOString(), ma: String(Math.random() * 1e4 | 0).padStart(4, '0'), thanh_toan: [], nhat_ky: [{ trang_thai: 'cho_tra', luc: nay.toISOString() }],
-      mon: p.mon.map(i => ({ mon: i.pick.mon, ten: L.monOf(q, i.pick.mon).ten, gia: L.giaMon(q, i.pick), sl: i.sl, cay: i.pick.cay, pick: i.pick, tp: L.thanhPhan(q, i.pick).map(x => ({ id: x.id, ten: x.ten, buoc: x.buoc, g: x.g, sl: x.sl, di: x.n.di })), bo: L.monOf(q, i.pick.mon).kem.filter(k => i.pick.bo.includes(k.id)).map(k => q.nguyen_lieu[k.id].ten) })) };
+    const nay = new Date(), r = { id: L.uuid(), khoa: p.khoa, so: doc().filter(d => new Date(d.tao_luc).toDateString() === nay.toDateString()).length + 1, quan_id: q.id, kieu: p.kieu, trang_thai: 'cho_tra', ...t, ten: p.ten.trim(), sdt: p.sdt, dia_chi: p.kieu === 'giao' ? p.dia_chi : null, ghim: p.ghim ?? null, di_ung: p.mon.some(i => i.di_ung) ? [...new Set(p.mon.flatMap(i => i.di_ung ?? []))] : null, ghi_chu: p.ghi_chu ?? '', tao_luc: nay.toISOString(), ma: String(Math.random() * 1e4 | 0).padStart(4, '0'), thanh_toan: [], nhat_ky: [{ trang_thai: 'cho_tra', luc: nay.toISOString() }],
+      mon: p.mon.map(i => ({ mon: i.pick.mon, ten: L.monOf(q, i.pick.mon).ten, gia: L.giaMon(q, i.pick), sl: i.sl, cho: i.cho || null, phong: i.phong || null, di_ung: i.di_ung ?? null, cay: i.pick.cay, pick: i.pick, tp: L.thanhPhan(q, i.pick).map(x => ({ id: x.id, ten: x.ten, buoc: x.buoc, g: x.g, sl: x.sl, di: x.n.di })), bo: L.monOf(q, i.pick.mon).kem.filter(k => i.pick.bo.includes(k.id)).map(k => q.nguyen_lieu[k.id].ten) })) };
     ghi([...doc(), r]); return r;
   },
   async tra(id, th, khoa) {
@@ -32,13 +32,13 @@ export const TaiCho = {
 };
 
 /* ---------- máy chủ ---------- */
-const may = db => { const goi = async (f, a) => { const { data, error } = await db.rpc(f, a); if (error) throw error; return data; }; const COT = '*, thanh_toan(tinh_huong, ket_qua, so_tien, luc), nhat_ky(trang_thai, luc)'; const mot = async q => { const { data, error } = await q; if (error) throw error; return data; }; return {
+const may = (db, uid) => { const goi = async (f, a) => { const { data, error } = await db.rpc(f, a); if (error) throw error; return data; }; const COT = '*, thanh_toan(tinh_huong, ket_qua, so_tien, luc), nhat_ky(trang_thai, luc)'; const mot = async q => { const { data, error } = await q; if (error) throw error; return data; }; return {
   ten: 'may_chu',
   async quan(id = 'tokki') { const r = await mot(db.from('quan').select('*').eq('id', id).single()), q = structuredClone(r.data); for (const k in q.nguyen_lieu) { const g = QUAN.nguyen_lieu[k]; Object.assign(q.nguyen_lieu[k], { look: g?.look, moi: g?.moi, uoc: g?.uoc, het: r.het.includes(k) }); } q.tam_ngung = r.tam_ngung; return q; }, // hình dạng 3D và lời mời nằm ở trình duyệt, máy chủ không cần biết
   dat: p => goi('dat_don', { p }), tra: (id, th, khoa) => goi('tra_tien_thu', { p_don: id, p_tinh_huong: th, p_khoa: khoa }), chuyen: (id, den, ma, ly_do) => goi('chuyen_don', { p_don: id, p_den: den, p_ma: ma ?? null, p_ly_do: ly_do ?? null }),
   async lay(id) { const [d, m] = await Promise.all([mot(db.from('don').select(COT).eq('id', id).maybeSingle()), mot(db.from('ma_nhan').select('ma').eq('don_id', id).maybeSingle())]); return d && { ...d, ma: m?.ma }; },
   vai: (v, q = 'tokki') => goi('vao_vai_thu', { p_quan: q, p_vai: v }),
-  cuaToi: () => mot(db.from('don').select(COT).order('tao_luc', { ascending: false }).limit(20)),
+  cuaToi: () => mot(db.from('don').select(COT).eq('user_id', uid).order('tao_luc', { ascending: false }).limit(20)),
   /** Nhận thay đổi tức thì; thêm nhịp hỏi lại 8 giây phòng khi kết nối tức thì bị chặn. */
   nghe(id, f) { const c = db.channel(`don-${id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'don', filter: `id=eq.${id}` }, f).subscribe(), t = setInterval(() => document.hidden || f(), 8000); return () => { clearInterval(t); db.removeChannel(c); }; },
 }; };
@@ -47,6 +47,6 @@ export async function moKho() {
   if (new URLSearchParams(location.search).has('tai-cho')) return TaiCho;
   try {
     const { db } = await import('./account.js'), het = new Promise((_, x) => setTimeout(() => x(new Error('qua lau')), 6000));
-    return await Promise.race([het, (async () => { const { data: { session } } = await db.auth.getSession(); if (!session) { const { error } = await db.auth.signInAnonymously(); if (error) throw error; } const k = may(db); await k.quan(); return k; })()]);
+    return await Promise.race([het, (async () => { let { data: { session } } = await db.auth.getSession(); if (!session) { const { data, error } = await db.auth.signInAnonymously(); if (error) throw error; session = data.session; } const k = may(db, session.user.id); await k.quan(); return k; })()]);
   } catch (e) { console.warn('Chạy tại chỗ:', e.message); return TaiCho; }
 }

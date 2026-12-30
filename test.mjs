@@ -32,11 +32,24 @@ assert(L.xungDot(Q, com, ['me']).some(p => p.id === 'daume'), 'dầu mè bếp t
 const cao = L.dinhDuong(Q, { ...com, chon: { ...com.chon, nen: ['com'] } }).kcal, nua = L.dinhDuong(Q, { ...com, chon: { ...com.chon, nen: ['nuacom'] } }).kcal; assert(Math.abs(cao - nua - 179) <= 10); assert(cao > 500 && cao < 800, `kcal ${cao}`); assert.equal(cao % 10, 0);
 
 // phí ship, giờ tới
-assert.deepEqual(L.phiShip(Q, Q.vi_tri), { km: 0, phi: 15000 }); assert.equal(L.phiShip(Q, [10.6, 106.4]), null); { const s = L.phiShip(Q, [Q.vi_tri[0] + .02, Q.vi_tri[1]]); assert(s.km > 3 && s.km < 3.3 && s.phi === 21000, JSON.stringify(s)); }
+assert.deepEqual(L.phiShip(Q, Q.vi_tri), { km: 0, phi: 15000, mot: 15000, xe: 1 }); assert.equal(L.phiShip(Q, [12.2, 109.1]), null); for (const p of [[10.9732, 106.4933], [10.4114, 106.9547], [10.346, 107.0843], [10.98, 106.65]]) assert(L.phiShip(Q, p), 'Củ Chi, Cần Giờ, Vũng Tàu, Thủ Dầu Một đều giao được');
+// thêm xe thì thêm phí: 10 phần một xe, 11 phần hai xe
+assert.deepEqual([1, 10, 11, 20, 21, 100].map(n => L.phiShip(Q, Q.vi_tri, n).phi), [15000, 15000, 30000, 30000, 45000, 150000]); { const s = L.phiShip(Q, [Q.vi_tri[0] + .02, Q.vi_tri[1]]); assert(s.km > 3 && s.km < 3.3 && s.phi === 21000, JSON.stringify(s)); }
 assert(L.duKien(Q, 9, 1)[0] > L.duKien(Q, 0, 1)[0]); assert.equal(L.duKien(Q, 0, 1)[0] % 5, 0);
-{ const t = L.tinhDon(Q, [{ pick: com, sl: 2 }], 'giao', Q.vi_tri); assert.deepEqual([t.tien, t.ship, t.tong, t.xa], [108000, 15000, 123000, false]); assert.equal(L.tinhDon(Q, [{ pick: com, sl: 1 }], 'lay').ship, 0); assert(L.tinhDon(Q, [{ pick: com, sl: 1 }], 'giao', [10.6, 106.4]).xa); }
+{ const t = L.tinhDon(Q, [{ pick: com, sl: 2 }], 'giao', Q.vi_tri); assert.deepEqual([t.tien, t.ship, t.tong, t.xa], [108000, 15000, 123000, false]); assert.equal(L.tinhDon(Q, [{ pick: com, sl: 1 }], 'lay').ship, 0); assert(L.tinhDon(Q, [{ pick: com, sl: 1 }], 'giao', [12.2, 109.1]).xa); }
 // trạng thái
 assert(L.duocChuyen('cho_tra', 'da_tra', 'giao')); assert(!L.duocChuyen('cho_tra', 'dang_lam', 'giao'), 'chưa trả tiền thì bếp không được làm'); assert(!L.duocChuyen('xong', 'hoan_tat', 'giao')); assert(L.duocChuyen('xong', 'hoan_tat', 'lay')); assert(!L.duocChuyen('hoan_tat', 'da_huy', 'giao')); assert(!L.duocChuyen('dang_giao', 'da_huy', 'giao'));
 assert.equal(L.boDau('Đường Nguyễn Trãi'), 'duong nguyen trai');
 { const cu = crypto.randomUUID; Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true }); const a = L.uuid(), b = L.uuid(); Object.defineProperty(crypto, 'randomUUID', { value: cu, configurable: true }); assert.match(a, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); assert.notEqual(a, b); }
+// đơn nhóm chạy tại chỗ: dị ứng tính riêng từng người, 100 phần là tối đa
+{ const kho = {}; globalThis.localStorage = kho; globalThis.dispatchEvent = () => {}; const { TaiCho } = await import('./kho.js'), p = m => ({ khoa: L.uuid(), kieu: 'giao', mon: m, ten: 'An', sdt: '0900000000', dia_chi: { chu: '12 Đường mẫu', diem: Q.vi_tri } }), an = { pick: com, sl: 11, cho: 'An', phong: 'Kế toán' };
+  const d = await TaiCho.dat(p([an, { pick: L.tuBo(Q, com, ['trung']), sl: 1, cho: 'Hà', di_ung: ['trung'] }])); assert.equal(d.ship, 30000); assert.deepEqual(d.di_ung, ['trung']); assert.equal(d.mon[1].cho, 'Hà'); assert.equal(d.mon[0].di_ung, null);
+  await assert.rejects(TaiCho.dat(p([an, { pick: com, sl: 1, di_ung: ['me'] }])), /dinh_di_ung/); await assert.rejects(TaiCho.dat(p([{ pick: com, sl: 50 }, { pick: com, sl: 50 }, { pick: com, sl: 1 }])), /qua_nhieu/); }
+// đường đi: giải nén đúng, xe đi hết đường, không lùi, không nhảy
+{ const B = await import('./bando.js'); assert.deepEqual(B.giaiNen('_p~iF~ps|U_ulLnnqC_mqNvxq`@', 1e5), [[-120.2, 38.5], [-120.95, 40.7], [-126.453, 43.252]]);
+  const t = B.duongDi([[106.7, 10.8], [106.71, 10.8], [106.71, 10.82], [106.72, 10.82]], [{ tu: 0, den: 1, giay: 100, ten: 'A' }, { tu: 1, den: 3, giay: 300, ten: 'B' }]); assert.equal(Math.round(t.giay), 400); assert(Math.abs(t.km - 4.41) < .03, t.km); let di = -1; for (let g = 0; g <= 400; g += 5) { const v = B.choXe(t, g); assert(v.di >= di && v.di - di < 1.01 + (di < 0)); di = v.di; }
+  assert.deepEqual(B.choXe(t, -50).toa, [106.7, 10.8]); assert.deepEqual(B.choXe(t, 9e9).toa, [106.72, 10.82]); assert.equal(B.choXe(t, 9e9).conKm, 0); assert.equal(B.choXe(t, 50).ten, 'A'); assert.equal(B.choXe(t, 200).ten, 'B'); for (const giay of [60, 1400, 13000]) { const s = giay / B.tocDo({ giay }); assert(s >= 25 && s <= 75); } }
+// địa chỉ: tìm không dấu, kèm phường; GPS chỉ ra điểm trên đường
+{ const D = await import('./diachi.js'), fs = await import('fs'), ds = D.moGoi(JSON.parse(fs.readFileSync(new URL('./assets/duong/tokki.json', import.meta.url)))); assert(ds.length > 30000); assert.equal(D.timDuong(ds, 'nguyen trai ben thanh')[0].khu, 'phường Bến Thành'); assert.equal(D.timDuong(ds, 'Đường Xuân Thủy')[0].khu, 'phường An Khánh'); assert.equal(D.timDuong(ds, 'zzzz').length, 0);
+  for (const cho of [[10.7721, 106.6983], [10.9732, 106.4933], [10.3395, 107.0935], [10.9805, 106.6519], [10.4114, 106.9547]]) { const r = D.ganNhat(ds, cho); assert(r[0].m < 500 && L.phiShip(Q, r[0].diem), String(cho)); assert.notDeepEqual(r[0].diem, cho); } assert.equal(D.ganNhat(ds, [21.03, 105.85]).length, 0); }
 console.log('OK');

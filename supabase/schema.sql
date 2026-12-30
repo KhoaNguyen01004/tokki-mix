@@ -100,28 +100,31 @@ begin
   insert into public.nhat_ky (don_id, trang_thai) values (p.id, den); return p;
 end $$;
 
-/* Đặt đơn. p: { khoa, quan, kieu, mon: [{ pick, sl }], ten, sdt, dia_chi: { chu, ghi_chu, diem: [lat, lng] }, ghim, di_ung, ghi_chu, ban }
+/* Đặt đơn. Mỗi dòng trong mon là phần của một người, kèm tên, phòng ban và dị ứng của riêng người đó (nếu khách đồng ý gửi).
+   p: { khoa, quan, kieu, mon: [{ pick, sl, cho, phong, di_ung }], ten, sdt, dia_chi: { chu, ghi_chu, diem: [lat, lng] }, ghim, ghi_chu, ban }
    diem là một điểm của ĐOẠN ĐƯỜNG khách chọn, không phải chỗ khách đứng. ponytail: tin điểm này để tính phí ship; nạp bảng tên đường lên máy chủ nếu có người gian lận. */
 create function public.dat_don(p jsonb) returns public.don language plpgsql security definer set search_path = '' as $$
-declare u uuid := auth.uid(); q public.quan; r public.don; i jsonb; ph jsonb; ds jsonb := '[]'; tien int := 0; phi int := 0; d float8 := 0; s jsonb; du text[]; sl int; v_kieu text := p->>'kieu';
+declare u uuid := auth.uid(); q public.quan; r public.don; i jsonb; ph jsonb; ds jsonb := '[]'; tien int := 0; phi int := 0; d float8 := 0; s jsonb; du text[]; du1 text[]; sl int; phan int := 0; v_kieu text := p->>'kieu';
 begin
   if u is null then raise exception 'chua_vao'; end if;
   select * into r from public.don where user_id = u and khoa = (p->>'khoa')::uuid; if found then return r; end if;
   select * into q from public.quan where id = p->>'quan'; if not found then raise exception 'quan_la'; end if; if q.tam_ngung then raise exception 'tam_ngung'; end if;
   if (select count(*) from public.don where user_id = u and tao_luc > now() - interval '10 minutes') >= 12 then raise exception 'dat_nhanh_qua'; end if;
-  if jsonb_typeof(p->'mon') is distinct from 'array' or jsonb_array_length(p->'mon') not between 1 and 10 then raise exception 'gio_trong'; end if;
-  if jsonb_typeof(p->'di_ung') = 'array' then select array_agg(x) into du from jsonb_array_elements_text(p->'di_ung') x; end if;
+  if jsonb_typeof(p->'mon') is distinct from 'array' or jsonb_array_length(p->'mon') not between 1 and 100 then raise exception 'gio_trong'; end if;
   for i in select * from jsonb_array_elements(p->'mon') loop
-    sl := (i->>'sl')::int; if sl is null or sl not between 1 and 20 then raise exception 'sai_so_luong'; end if;
+    sl := (i->>'sl')::int; if sl is null or sl not between 1 and 50 then raise exception 'sai_so_luong'; end if; phan := phan + sl; if phan > 100 then raise exception 'qua_nhieu'; end if;
+    s := coalesce(nullif(i->'di_ung', 'null'), p->'di_ung'); du1 := null;  -- p.di_ung: trang bản cũ còn mở gửi một khai báo cho cả đơn
+    if jsonb_typeof(s) = 'array' then select array_agg(distinct left(x, 20)) into du1 from (select x from jsonb_array_elements_text(s) x limit 20) y; end if;
     ph := rieng.tinh_phan(q.data, q.het, i->'pick'); tien := tien + (ph->>'gia')::int * sl;
-    if du is not null and exists (select 1 from jsonb_array_elements(ph->'tp') t, jsonb_array_elements_text(t->'di') x where x = any(du)) then raise exception 'dinh_di_ung'; end if;
-    ds := ds || (ph || jsonb_build_object('sl', sl));
+    if du1 is not null and exists (select 1 from jsonb_array_elements(ph->'tp') t, jsonb_array_elements_text(t->'di') x where x = any(du1)) then raise exception 'dinh_di_ung'; end if;
+    if du1 is not null then select array_agg(distinct x) into du from unnest(coalesce(du, '{}') || du1) x; end if;
+    ds := ds || (ph || jsonb_build_object('sl', sl, 'cho', nullif(left(btrim(i->>'cho'), 40), ''), 'phong', nullif(left(btrim(i->>'phong'), 40), ''), 'di_ung', to_jsonb(du1)));
   end loop;
   if char_length(btrim(coalesce(p->>'ten', ''))) not between 1 and 40 or coalesce(p->>'sdt', '') !~ '^0[0-9]{9}$' then raise exception 'thieu_lien_he'; end if;
   if v_kieu = 'giao' then
     if char_length(btrim(coalesce(p->'dia_chi'->>'chu', ''))) not between 5 and 200 or jsonb_typeof(p->'dia_chi'->'diem') is distinct from 'array' then raise exception 'thieu_dia_chi'; end if;
     s := q.data->'ship'; d := rieng.km(q.data->'vi_tri', p->'dia_chi'->'diem') * (s->>'heSo')::float8; if d is null or d > (s->>'toiDa')::float8 then raise exception 'xa_qua'; end if;
-    phi := round(((s->>'dau')::float8 + greatest(0, d - (s->>'kmDau')::float8) * (s->>'moiKm')::float8) / 1000) * 1000;
+    phi := round(((s->>'dau')::float8 + greatest(0, d - (s->>'kmDau')::float8) * (s->>'moiKm')::float8) / 1000) * 1000 * ceil(phan / coalesce((s->>'moiXe')::float8, 10));  -- mỗi xe máy chở tối đa moiXe phần, thêm xe thì thêm phí
   elsif v_kieu is distinct from 'lay' then raise exception 'kieu_la'; end if;
   insert into public.don (khoa, so, quan_id, user_id, kieu, mon, tien, ship, km, tong, ten, sdt, dia_chi, ghim, di_ung, ghi_chu)
   values ((p->>'khoa')::uuid, 1 + (select count(*) from public.don where quan_id = q.id and tao_luc > date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'), q.id, u, v_kieu, ds, tien, phi, d, tien + phi, btrim(p->>'ten'), p->>'sdt',
@@ -181,7 +184,7 @@ declare r public.don;
 begin
   for r in select * from public.don where (trang_thai = 'da_tra' and tra_luc < now() - interval '5 minutes') or (trang_thai = 'cho_tra' and tao_luc < now() - interval '15 minutes') for update skip locked loop
     perform rieng.hoan(r.id); update public.don set ly_do = case r.trang_thai when 'da_tra' then 'Quán chưa kịp nhận đơn' else 'Quá giờ thanh toán' end where id = r.id; perform rieng.doi(r, 'da_huy'); end loop;
-  update public.don set ten = null, sdt = null, dia_chi = null, ghim = null, di_ung = null, ghi_chu = null where tao_luc < now() - interval '24 hours' and (sdt is not null or ten is not null or di_ung is not null);
+  update public.don set ten = null, sdt = null, dia_chi = null, ghim = null, di_ung = null, ghi_chu = null, mon = (select jsonb_agg(m - 'cho' - 'phong' - 'di_ung') from jsonb_array_elements(mon) m) where tao_luc < now() - interval '24 hours' and (sdt is not null or ten is not null or di_ung is not null);
 end $$;
 
 revoke all on function public.co_vai(text, text[]), public.dat_don(jsonb), public.tra_tien_thu(uuid, text, uuid), public.chuyen_don(uuid, text, text, text), public.vao_vai_thu(text, text) from public, anon;
