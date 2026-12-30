@@ -30,17 +30,17 @@ const taiAnh = (goc, kho) => { for (const o of goc.querySelectorAll('[data-anh]'
 
 /* ---------- trang đánh giá ---------- */
 export async function moDanhGia(quan, kho, mon) {
-  const m = $('chinh'); let gu = '', tat = await taiDanhGia(kho); if (mon && !L.monOf(quan, mon)) mon = '';
+  const m = $('chinh'), DOT = 12; let gu = '', hien = DOT, tat = await taiDanhGia(kho); // hien: số bài đang hiện, bấm nút thì hiện thêm một đợt if (mon && !L.monOf(quan, mon)) mon = '';
   const ve = () => {
     const mot = tat.filter(d => !mon || d.mon === mon), ds = mot.filter(d => !gu || d.gu?.includes(gu)), t = tinh(ds), coMau = ds.some(d => d.mau), nhat = Math.max(...t.cot, 1);
     m.innerHTML = `<div class="trang rong"><h1 tabindex="-1">Khách nói gì?</h1><nav class="doan cuon-ngang" aria-label="Chọn món">${[['', 'Tất cả'], ...quan.mon.filter(x => !x.sap_co).map(x => [x.id, x.ten])].map(([k, c]) => `<label><input type="radio" name="mon" value="${k}"${k === (mon || '') ? ' checked' : ''}><span>${c}</span></label>`).join('')}</nav>
       <fieldset class="loc"><legend>Gu của bạn là gì?</legend><div>${Object.entries(GU).map(([k, c]) => `<button class="vien" data-gu="${k}" aria-pressed="${k === gu}">${c}</button>`).join('')}</div></fieldset>
       ${t.n ? `<section class="to tong-dg"><div><b class="so">${le(t.tb)}</b>${veSao(t.tb, 'to-hon')}<small>${t.n} đánh giá</small></div><ul>${t.cot.map((n, i) => `<li><span>${5 - i} sao</span><i><s style="width:${n / nhat * 100}%"></s></i><span class="so">${n}</span></li>`).join('')}</ul><p><b>${t.hop}%</b> ${gu ? `người “${GU[gu].toLowerCase()}”` : 'người ăn'} thấy hợp gu${mon ? ` với ${L.monOf(quan, mon).ten.toLowerCase()}` : ''}.</p></section>` : ''}
       ${coMau ? `<p class="nho" style="margin-bottom:12px">Đánh giá có nhãn “Mẫu” do nhóm tự viết để trình diễn, ảnh đi kèm là ảnh minh họa. Đánh giá “Đã mua” đến từ đơn đã giao.</p>` : ''}
-      <div class="ds-dg">${ds.map(d => the(quan, d)).join('') || `<p class="phu">${gu ? 'Chưa có ai cùng gu này đánh giá. Bạn thử bỏ lọc nha.' : 'Món này chưa có đánh giá. Bạn ăn thử rồi kể lại giúp mình nha.'}</p>`}</div></div>`; taiAnh(m, kho);
+      <div class="ds-dg">${ds.slice(0, hien).map(d => the(quan, d)).join('') || `<p class="phu">${gu ? 'Chưa có ai cùng gu này đánh giá. Bạn thử bỏ lọc nha.' : 'Món này chưa có đánh giá. Bạn ăn thử rồi kể lại giúp mình nha.'}</p>`}</div>${ds.length > hien ? `<button class="btn soft rong" data-them style="margin-top:14px">Xem thêm ${Math.min(DOT, ds.length - hien)} đánh giá</button>` : ''}</div>`; taiAnh(m, kho);
   };
-  ve(); m.onchange = e => { if (e.target.name === 'mon') { mon = e.target.value; history.replaceState(null, '', `#/danh-gia${mon ? '/' + mon : ''}`); ve(); m.querySelector('[name=mon]:checked').focus({ preventScroll: true }); } };
-  m.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.gu) { gu = gu === b.dataset.gu ? '' : b.dataset.gu; const y = scrollY; ve(); scrollTo(0, y); m.querySelector(`[data-gu="${b.dataset.gu}"]`).focus({ preventScroll: true }); } if (b?.dataset.giong) phoiGiong(tat.find(d => d.id === b.dataset.giong).pick); };
+  ve(); m.onchange = e => { if (e.target.name === 'mon') { mon = e.target.value; hien = DOT; history.replaceState(null, '', `#/danh-gia${mon ? '/' + mon : ''}`); ve(); m.querySelector('[name=mon]:checked').focus({ preventScroll: true }); } };
+  m.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.them !== undefined) { const cu = hien, y = scrollY; hien += DOT; ve(); scrollTo(0, y); const x = m.querySelectorAll('.dg')[cu]; if (x) { x.tabIndex = -1; x.focus({ preventScroll: true }); } } if (b?.dataset.gu) { gu = gu === b.dataset.gu ? '' : b.dataset.gu; hien = DOT; const y = scrollY; ve(); scrollTo(0, y); m.querySelector(`[data-gu="${b.dataset.gu}"]`).focus({ preventScroll: true }); } if (b?.dataset.giong) phoiGiong(tat.find(d => d.id === b.dataset.giong).pick); };
   return () => { m.onclick = m.onchange = null; };
 }
 
