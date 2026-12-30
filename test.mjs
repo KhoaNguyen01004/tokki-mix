@@ -7,6 +7,7 @@ const goi = id => { const m = L.monOf(Q, id); return { mon: id, chon: structured
 assert.equal(L.giaMon(Q, com), 54000); assert.equal(L.vonMon(Q, com), 34875);
 for (const [d, gia, von] of [['heo', 41000, 26955], ['ga', 38000, 24675], ['tom', 50000, 32475], ['dauhu', 32000, 21075]]) { const p = structuredClone(com); p.chon.dam = [d]; assert.equal(L.giaMon(Q, p), gia); assert.equal(L.vonMon(Q, p), von, d); }
 { const p = goi('mi'); p.chon.dam = ['bo']; p.chon.rau = ['carot', 'dualeo', 'bapcai', 'kimchi']; assert.equal(L.giaMon(Q, p), 73000); assert.equal(L.vonMon(Q, p), 47250); }
+for (const [d, gia, von] of [['bo', 43000, 27980], ['heo', 35000, 22700], ['ga', 33000, 21180], ['thanhcua', 34000, 22380], ['cangu', 40000, 25980]]) { const p = goi('kimbap'); p.chon.dam = [d]; assert.equal(L.giaMon(Q, p), gia); assert.equal(L.vonMon(Q, p), von, d); assert.deepEqual(L.loi(Q, p), []); }
 assert.equal(L.giaMon(Q, { ...com, chon: { ...com.chon, them: ['phomai', 'bap'] } }), 62000);
 // nhiều món chính: cộng dồn, tối đa 3
 { const p = { ...com, chon: { ...com.chon, dam: ['bo', 'tom'] } }; assert.equal(L.giaMon(Q, p), 74000); assert.deepEqual(L.loi(Q, p), []); assert.equal(L.tenPhan(Q, p), 'Cơm trộn thịt bò, tôm'); assert(L.loi(Q, { ...com, chon: { ...com.chon, dam: ['bo', 'tom', 'ga', 'heo'] } }).length); }
@@ -14,7 +15,7 @@ assert.equal(L.giaTu(L.monOf(Q, 'com')), 32000); assert.equal(L.giaTu(L.monOf(Q,
 
 // số lượng mỗi quầy, món lạ, món hết
 assert.deepEqual(L.loi(Q, com), []); assert.equal(L.loi(Q, { ...com, chon: { ...com.chon, dam: [] } })[0].buoc, 'dam');
-assert.equal(L.loi(Q, { ...com, chon: { ...com.chon, rau: ['carot', 'dualeo', 'boxoi', 'giado', 'bapcai', 'kimchi'] } }).length, 1); assert(L.loi(Q, { ...com, chon: { ...com.chon, dam: ['vang'] } }).length); assert(L.loi(Q, { ...com, chon: { ...com.chon, la: ['bo'] } }).length); assert(L.loi(Q, { mon: 'kimbap', chon: {} }).length);
+assert.equal(L.loi(Q, { ...com, chon: { ...com.chon, rau: ['carot', 'dualeo', 'boxoi', 'giado', 'bapcai', 'kimchi'] } }).length, 1); assert(L.loi(Q, { ...com, chon: { ...com.chon, dam: ['vang'] } }).length); assert(L.loi(Q, { ...com, chon: { ...com.chon, la: ['bo'] } }).length); assert(L.loi(Q, { mon: 'kimbap', chon: {} }).length); assert(L.loi(Q, { mon: 'pho', chon: {} }).length);
 { const q = structuredClone(Q); q.nguyen_lieu.bo.het = true; assert.match(L.loi(q, com)[0].chu, /vừa hết/); q.nguyen_lieu.bo.het = false; q.nguyen_lieu.bo.di = null; assert(L.loi(q, com).length, 'chưa khai dị ứng thì không bán'); assert(L.dinh(q.nguyen_lieu.bo, ['me']).length, 'chưa khai thì coi như dính'); }
 
 // mọi nguyên liệu trong thực đơn đều có thật, đã khai dị ứng bằng mã hợp lệ
@@ -52,4 +53,6 @@ assert.equal(L.boDau('Đường Nguyễn Trãi'), 'duong nguyen trai');
 // địa chỉ: tìm không dấu, kèm phường; GPS chỉ ra điểm trên đường
 { const D = await import('./diachi.js'), fs = await import('fs'), ds = D.moGoi(JSON.parse(fs.readFileSync(new URL('./assets/duong/tokki.json', import.meta.url)))); assert(ds.length > 30000); assert.equal(D.timDuong(ds, 'nguyen trai ben thanh')[0].khu, 'phường Bến Thành'); assert.equal(D.timDuong(ds, 'Đường Xuân Thủy')[0].khu, 'phường An Khánh'); assert.equal(D.timDuong(ds, 'zzzz').length, 0);
   for (const cho of [[10.7721, 106.6983], [10.9732, 106.4933], [10.3395, 107.0935], [10.9805, 106.6519], [10.4114, 106.9547]]) { const r = D.ganNhat(ds, cho); assert(r[0].m < 500 && L.phiShip(Q, r[0].diem), String(cho)); assert.notDeepEqual(r[0].diem, cho); } assert.equal(D.ganNhat(ds, [21.03, 105.85]).length, 0); }
+// đánh giá mẫu: phần nào cũng phối lại được, có nhãn mẫu, ảnh có thật, đủ khen chê
+{ const { MAU, BAN_CHAY, GU } = await import('./danh-gia-mau.js'), fs = await import('fs'); assert(MAU.length >= 30); for (const d of [...MAU, ...BAN_CHAY]) assert.deepEqual(L.loi(Q, d.pick), [], d.ten); for (const d of MAU) { assert(d.mau && d.sao >= 1 && d.sao <= 5 && d.gu.every(g => GU[g]) && d.chu.length <= 400, d.ten); if (d.anh) assert(fs.existsSync(new URL('./' + d.anh, import.meta.url)), d.anh); } for (const m of Q.mon.filter(x => !x.sap_co)) assert(MAU.some(d => d.mon === m.id && d.sao <= 3) && MAU.some(d => d.mon === m.id && d.anh), m.id); }
 console.log('OK');

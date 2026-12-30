@@ -1,6 +1,6 @@
 -- Bài thử máy chủ. Chạy trong SQL Editor: phải kết thúc bằng lỗi "TAT_CA_DAT" (lỗi cố ý để hoàn tác mọi thứ vừa tạo).
 do $t$
-declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); k uuid := gen_random_uuid(); g uuid := gen_random_uuid(); d public.don; d2 public.don; n int; ma text; e text;
+declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); k uuid := gen_random_uuid(); g uuid := gen_random_uuid(); d public.don; d2 public.don; n int; ma text; e text; p2 jsonb; dg uuid;
   pick jsonb := '{"mon":"com","chon":{"nen":["com"],"dam":["bo"],"rau":["carot","kimchi"],"them":["phomai"],"sot":["gochujang"]},"bo":[],"cay":2}';
   p jsonb := jsonb_build_object('khoa', gen_random_uuid(), 'quan', 'tokki', 'kieu', 'giao', 'mon', jsonb_build_array(jsonb_build_object('pick', pick, 'sl', 2, 'gia', 1)), 'tong', 1, 'ten', 'Khách mẫu', 'sdt', '0900000000', 'dia_chi', '{"chu":"12 Đường mẫu","diem":[10.8235,106.7335]}'::jsonb, 'ghim', '[10.82361,106.73349]'::jsonb, 'ban', 'v1');
 begin
@@ -44,6 +44,15 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', g, 'role', 'authenticated')::text, true); perform public.vao_vai_thu('tokki', 'giao'); d := public.chuyen_don(d.id, 'dang_giao'); assert d.ghim is not null;
   begin perform public.chuyen_don(d.id, 'hoan_tat', 'sai'); raise exception 'LOT sai ma'; exception when others then if sqlerrm <> 'sai_ma' then raise; end if; end;
   d := public.chuyen_don(d.id, 'hoan_tat', ma); assert d.trang_thai = 'hoan_tat' and d.ghim is null, 'chua xoa vi tri'; select count(*) into n from public.don where id = d.id; assert n = 0, 'giao xong nguoi giao van thay don';
+  -- đánh giá: chỉ người đã nhận món viết được; người khác chỉ thấy khi quán duyệt; ảnh lạ bị chặn
+  p2 := jsonb_build_object('don', d.id, 'mon', 'com', 'sao', 5, 'hop', 'hop', 'gu', '["cay"]'::jsonb, 'chu', 'Ngon', 'ten', 'Lan', 'anh', 'data:image/webp;base64,AAAA');
+  begin perform public.gui_danh_gia(p2); raise exception 'LOT danh gia ho'; exception when others then if sqlerrm <> 'chua_nhan' then raise; end if; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true); dg := public.gui_danh_gia(p2); assert dg = public.gui_danh_gia(p2 || '{"sao":4}'), 'mot don mot danh gia'; select count(*) into n from public.danh_gia_cua_toi(); assert n = 1;
+  foreach e in array array['{"sao":9}', '{"anh":"javascript:alert(1)"}', '{"hop":"x"}'] loop begin perform public.gui_danh_gia(p2 || e::jsonb); raise exception 'LOT %', e; exception when others then if sqlerrm <> 'danh_gia_sai' then raise; end if; end; end loop;
+  begin perform user_id from public.danh_gia; raise exception 'LOT xem nguoi viet'; exception when insufficient_privilege then null; end; begin perform public.duyet_danh_gia(dg, true); raise exception 'LOT tu duyet'; exception when others then if sqlerrm <> 'khong_duoc' then raise; end if; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true); select count(*) into n from public.danh_gia where id = dg; assert n = 0, 'thay danh gia chua duyet'; perform public.xoa_danh_gia(dg);
+  perform set_config('request.jwt.claims', json_build_object('sub', k, 'role', 'authenticated')::text, true); perform public.vao_vai_thu('tokki', 'chu'); perform public.duyet_danh_gia(dg, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true); select count(*) into n from public.danh_gia where id = dg and sao = 4 and co_anh and pick->>'mon' = 'com'; assert n = 1, 'danh gia da duyet';
   -- hủy sau khi trả thì hoàn đủ; đơn không ai nhận tự hủy; sau 24 giờ xóa thông tin
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   d := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid(), 'kieu', 'lay', 'mon', jsonb_build_array(jsonb_build_object('pick', pick || '{"bo":["trung"]}', 'sl', 1, 'cho', 'Lan', 'phong', 'Kế toán', 'di_ung', '["trung"]'::jsonb)))); assert d.ship = 0 and d.dia_chi is null; perform public.tra_tien_thu(d.id, 'thanh_cong', gen_random_uuid()); d2 := public.dat_don(p || jsonb_build_object('khoa', gen_random_uuid())); perform public.tra_tien_thu(d2.id, 'thanh_cong', gen_random_uuid()); perform public.chuyen_don(d2.id, 'da_huy');

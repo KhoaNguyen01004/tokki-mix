@@ -192,3 +192,33 @@ grant execute on function public.co_vai(text, text[]), public.dat_don(jsonb), pu
 alter publication supabase_realtime add table public.don, public.quan;
 create extension if not exists pg_cron;
 select cron.schedule('tokki-don-dep', '* * * * *', 'select rieng.don_dep()');
+
+-- ===== Đánh giá món =====
+create table public.danh_gia (
+  id uuid primary key default gen_random_uuid(), quan_id text not null references public.quan, don_id uuid references public.don on delete set null, user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  mon text not null, sao smallint not null check (sao between 1 and 5), hop text not null check (hop in ('hop', 'tam', 'khong')), gu text[] not null default '{}' check (cardinality(gu) <= 7), chu text not null default '' check (char_length(chu) <= 400), ten text check (char_length(ten) <= 30),
+  anh text check (anh is null or (length(anh) <= 300000 and anh ~ '^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$')),  -- ponytail: ảnh nhỏ để thẳng trong bảng, xóa đánh giá là ảnh mất theo; chuyển sang Storage khi có vài nghìn ảnh
+  co_anh boolean generated always as (anh is not null) stored, pick jsonb, duyet boolean not null default false, luc timestamptz not null default now(), unique (don_id, mon)
+);
+create index danh_gia_quan on public.danh_gia (quan_id, duyet, luc desc); create index danh_gia_user on public.danh_gia (user_id);
+alter table public.danh_gia enable row level security; revoke all on public.danh_gia from anon, authenticated;
+grant select (id, quan_id, mon, sao, hop, gu, chu, ten, anh, co_anh, pick, duyet, luc) on public.danh_gia to authenticated;  -- không cho đọc user_id, don_id: không ai lần ra người viết
+create policy "xem danh gia da duyet, cua minh, hoac cua quan minh" on public.danh_gia for select to authenticated using (duyet or user_id = (select auth.uid()) or public.co_vai(quan_id, '{bep,chu}'));
+
+/* Viết đánh giá: chỉ người đã nhận món trong đơn đó. Sửa lại thì phải chờ duyệt lại. p: { don, mon, sao, hop, gu, chu, ten, anh } */
+create function public.gui_danh_gia(p jsonb) returns uuid language plpgsql security definer set search_path = '' as $$
+declare r public.don; x jsonb; ra uuid;
+begin
+  select * into r from public.don where id = (p->>'don')::uuid and user_id = auth.uid() and trang_thai = 'hoan_tat'; if not found then raise exception 'chua_nhan'; end if;
+  select m into x from jsonb_array_elements(r.mon) m where m->>'mon' = p->>'mon' limit 1; if x is null then raise exception 'chua_nhan'; end if;
+  insert into public.danh_gia (quan_id, don_id, user_id, mon, sao, hop, gu, chu, ten, anh, pick) values (r.quan_id, r.id, r.user_id, p->>'mon', (p->>'sao')::smallint, p->>'hop', array(select left(g, 20) from jsonb_array_elements_text(coalesce(p->'gu', '[]')) g limit 7), btrim(coalesce(p->>'chu', '')), nullif(btrim(p->>'ten'), ''), nullif(p->>'anh', ''), x->'pick')
+  on conflict (don_id, mon) do update set sao = excluded.sao, hop = excluded.hop, gu = excluded.gu, chu = excluded.chu, ten = excluded.ten, anh = excluded.anh, duyet = false, luc = now() returning id into ra;
+  return ra;
+exception when check_violation or not_null_violation or invalid_text_representation or numeric_value_out_of_range then raise exception 'danh_gia_sai';
+end $$;
+create function public.danh_gia_cua_toi() returns table (id uuid, don_id uuid, mon text) language sql stable security definer set search_path = '' as $$ select d.id, d.don_id, d.mon from public.danh_gia d where d.user_id = auth.uid() $$;
+create function public.xoa_danh_gia(p_id uuid) returns void language sql security definer set search_path = '' as $$ delete from public.danh_gia where id = p_id and user_id = auth.uid() $$;
+create function public.duyet_danh_gia(p_id uuid, p_duyet boolean) returns void language plpgsql security definer set search_path = '' as $$
+begin update public.danh_gia set duyet = p_duyet where id = p_id and public.co_vai(quan_id, '{chu}'); if not found then raise exception 'khong_duoc'; end if; end $$;
+revoke all on function public.gui_danh_gia(jsonb), public.danh_gia_cua_toi(), public.xoa_danh_gia(uuid), public.duyet_danh_gia(uuid, boolean) from public, anon;
+grant execute on function public.gui_danh_gia(jsonb), public.danh_gia_cua_toi(), public.xoa_danh_gia(uuid), public.duyet_danh_gia(uuid, boolean) to authenticated;

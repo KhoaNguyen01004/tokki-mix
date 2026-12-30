@@ -23,3 +23,25 @@ Cơm, mì, xà lách, cà rốt, giá, bắp cải, bắp, nấm, phô mai, rong
 - `img/xe.webp`: Tokki lái xe máy, tự dựng 3D, chụp bằng `thu-3d.html?chi=xe`.
 - Dinh dưỡng: USDA FoodData Central. Nguyên liệu có `uoc: true` trong `du-lieu.js` chưa đối chiếu lại.
 - Biểu tượng: Phosphor Icons, giấy phép MIT.
+
+## Ảnh minh họa cho đánh giá mẫu
+
+Các đánh giá có nhãn "Mẫu" là nội dung tự viết để trình diễn. Ảnh kèm theo là ảnh món cùng loại của người khác, không phải món của quán. Ảnh đã cắt vuông và nén lại.
+
+| Ảnh | Nguồn | Tác giả | Giấy phép |
+|---|---|---|---|
+| `img/danh-gia/com-1.webp` | [Unsplash q-M8nQqBJvU](https://unsplash.com/photos/q-M8nQqBJvU) | Maria Klichik | Unsplash License |
+| `img/danh-gia/com-2.webp` | [Unsplash diDja86YL_M](https://unsplash.com/photos/diDja86YL_M) | Vicky Ng | Unsplash License |
+| `img/danh-gia/com-3.webp` | [Unsplash SbHulgzS_eo](https://unsplash.com/photos/SbHulgzS_eo) | Dmitry Pavlovsky | Unsplash License |
+| `img/danh-gia/com-4.webp` | [Unsplash ILwexpeaG_o](https://unsplash.com/photos/ILwexpeaG_o) | Michael Kahn | Unsplash License |
+| `img/danh-gia/com-5.webp` | [Unsplash fAIrCQ43Yt0](https://unsplash.com/photos/fAIrCQ43Yt0) | Mahima Agarwal | Unsplash License |
+| `img/danh-gia/com-6.webp` | [Unsplash pmTMvAd8akU](https://unsplash.com/photos/pmTMvAd8akU) | Delaney Van | Unsplash License |
+| `img/danh-gia/kimbap-1.webp` | [Gimbap.jpg](https://commons.wikimedia.org/wiki/File:Gimbap.jpg) | ProjectManhattan | CC0 |
+| `img/danh-gia/kimbap-2.webp` | [Gimbap 8.jpg](https://commons.wikimedia.org/wiki/File:Gimbap_8.jpg) | Jordi Sanchez | CC BY-SA 2.0 |
+| `img/danh-gia/kimbap-3.webp` | [Gimbap (pixabay).jpg](https://commons.wikimedia.org/wiki/File:Gimbap_(pixabay).jpg) | changupn | CC0 |
+| `img/danh-gia/kimbap-4.webp` | [Beef kimbap from a DC lunch counter.jpg](https://commons.wikimedia.org/wiki/File:Beef_kimbap_from_a_DC_lunch_counter.jpg) | Ser Amantio di Nicolao | CC0 |
+| `img/danh-gia/kimbap-5.webp` | [Bulgogi gimbap at Okja Restaurant, Milan, 2022 03.jpg](https://commons.wikimedia.org/wiki/File:Bulgogi_gimbap_at_Okja_Restaurant,_Milan,_2022_03.jpg) | Chiyako92 | CC BY-SA 4.0 |
+| `img/danh-gia/mi-1.webp` | [Unsplash JEGlSCbjV9Q](https://unsplash.com/photos/JEGlSCbjV9Q) | Javier Esteban | Unsplash License |
+| `img/danh-gia/mi-2.webp` | [Jjolmyeon by keizie.jpg](https://commons.wikimedia.org/wiki/File:Jjolmyeon_by_keizie.jpg) | keizie | CC BY 2.0 |
+| `img/danh-gia/mi-3.webp` | [Jjolmyeon 2.jpg](https://commons.wikimedia.org/wiki/File:Jjolmyeon_2.jpg) | 국립국어원 | CC BY-SA 2.0 kr |
+| `img/danh-gia/mi-4.webp` | [SAMYANG INSTANT NOODLES HOT CHICKEN CHEESE FLAVOUR (2).jpg](https://commons.wikimedia.org/wiki/File:SAMYANG_INSTANT_NOODLES_HOT_CHICKEN_CHEESE_FLAVOUR_(2).jpg) | Dinkun Chen | CC BY-SA 4.0 |
