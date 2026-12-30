@@ -44,7 +44,7 @@ export function chanMon(quan, mon, diUng) {
   return null;
 }
 export const chatTrong = (quan, pick) => [...new Set(thanhPhan(quan, pick).flatMap(p => p.n.di ?? []))];
-export const chay = (quan, pick) => thanhPhan(quan, pick).every(p => p.n.chay || p.n.khongAn || p.id === 'trung') ;
+export const chay = (quan, pick) => thanhPhan(quan, pick).every(p => p.n.chay || p.n.khongAn || p.id === 'trung' || p.id === 'trungcuon');
 
 /** Ước tính dinh dưỡng, làm tròn: kcal tới 10, còn lại tới gam. */
 export function dinhDuong(quan, pick) { const t = [0, 0, 0, 0]; for (const p of thanhPhan(quan, pick)) if (p.n.dd && p.g) p.n.dd.forEach((v, i) => { t[i] += v * p.g / 100; }); return { kcal: Math.round(t[0] / 10) * 10, dam: Math.round(t[1]), bot: Math.round(t[2]), beo: Math.round(t[3]) }; }

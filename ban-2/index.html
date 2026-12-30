@@ -13,6 +13,9 @@
 <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('local').hidden = false })</script>
+<link rel="preload" href="assets/img/xe.webp" as="image">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<script type="module">import { choiCho } from './cho.js'; const k = document.getElementById('choMo'); if (k) choiCho(k, { chu: 'Tokki đang mở cửa quán…' });</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -23,7 +26,7 @@
   <a class="don-btn" id="nutDon" href="#/don" hidden></a>
   <a class="cart-btn" id="nutGio" href="#/gio"><svg aria-hidden="true"><use href="assets/icons.svg#handbag"/></svg><span>Giỏ</span> <b id="soGio">0</b></a>
 </header>
-<main id="chinh" tabindex="-1"><p class="cho">Tokki đang mở cửa quán…</p></main>
+<main id="chinh" tabindex="-1"><div class="cho-mo" id="choMo"><noscript>Trang này cần bật JavaScript.</noscript></div></main>
 
 <dialog id="hopDiUng" class="hop" aria-labelledby="h-di-ung">
   <form method="dialog" id="formDiUng">

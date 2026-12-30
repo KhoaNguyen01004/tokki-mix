@@ -30,6 +30,8 @@ export function timTuyen(tu, den) {
 export const tocDo = t => t.giay / Math.max(25, Math.min(75, t.giay / 40));
 
 let ML; const nap = () => (ML ??= (async () => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'vendor/maplibre-gl.css' })); return import('./vendor/maplibre-gl.js'); })().catch(e => { ML = null; throw e; }));
+/** Tải sẵn thư viện bản đồ từ lúc thanh toán, để lúc xe chạy là bản đồ đã có. */
+export const napSan = () => { nap().catch(() => {}); fetch('https://tiles.openfreemap.org/styles/liberty').catch(() => {}); };
 const the = (lop, trong) => Object.assign(document.createElement('div'), { className: lop, innerHTML: trong });
 /** Vẽ bản đồ vào khung. Trả về { xe(viTri[]), khung(), bam(bool), tat() }. */
 export async function veBanDo(khung, tu, den, tuyen, chu) {
