@@ -3,6 +3,7 @@ import * as L from './logic.js';
 import { moKho, TaiCho } from './kho.js';
 import { moPhoi } from './phoi.js';
 import { moGio, moTra, moDon, moLichSu, datLai } from './dat.js';
+import { taiDuong } from './diachi.js';
 import { $, tien, icon, esc, tenChat, may, luu, toast } from './chung.js';
 let kho, quan, dongMan = () => {}, dangMo = 0;
 
@@ -29,5 +30,5 @@ async function di() {
   } catch (e) { console.error(e); $('chinh').innerHTML = '<div class="trang giua"><h1>Tokki vấp chân rồi</h1><p class="phu" style="margin-bottom:18px">Trang này mở chưa được. Giỏ của bạn vẫn còn.</p><a class="btn" href="#/">Về trang đầu</a></div>'; }
   if (lan !== dangMo) return f?.(); dongMan = f ?? (() => {}); veDau(); veDonDangCho(); if (lan > 1) $('chinh').querySelector('h1')?.focus({ preventScroll: true });
 }
-kho = await moKho(); try { quan = await kho.quan(); } catch { kho = TaiCho; quan = await kho.quan(); } addEventListener('hashchange', di); di();
+kho = await moKho(); try { quan = await kho.quan(); } catch { kho = TaiCho; quan = await kho.quan(); } addEventListener('hashchange', di); di(); setTimeout(() => taiDuong(quan.id).catch(() => {}), 2500); // tải sẵn tên đường để bước địa chỉ không phải chờ
 if (location.hostname === 'localhost') Object.assign(window, { tokki: { kho, quan, may } }); // để kiểm thử
