@@ -47,3 +47,12 @@ Các đánh giá có nhãn "Mẫu" là nội dung tự viết để trình diễ
 | `img/danh-gia/mi-2.webp` | [Jjolmyeon by keizie.jpg](https://commons.wikimedia.org/wiki/File:Jjolmyeon_by_keizie.jpg) | keizie | CC BY 2.0 |
 | `img/danh-gia/mi-3.webp` | [Jjolmyeon 2.jpg](https://commons.wikimedia.org/wiki/File:Jjolmyeon_2.jpg) | 국립국어원 | CC BY-SA 2.0 kr |
 | `img/danh-gia/mi-4.webp` | [SAMYANG INSTANT NOODLES HOT CHICKEN CHEESE FLAVOUR (2).jpg](https://commons.wikimedia.org/wiki/File:SAMYANG_INSTANT_NOODLES_HOT_CHICKEN_CHEESE_FLAVOUR_(2).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| `img/danh-gia/ga-1.webp` | [Yangnyeom Chicken Korean fried chicken.jpg](https://commons.wikimedia.org/wiki/File:Yangnyeom_Chicken_Korean_fried_chicken.jpg) | Startandstar | CC0 |
+| `img/danh-gia/ga-2.webp` | [Korean fried chicken juicy.jpg](https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_juicy.jpg) | Startandstar | CC0 |
+| `img/danh-gia/ga-3.webp` | [Korean Fried Chicken - Chikin.jpg](https://commons.wikimedia.org/wiki/File:Korean_Fried_Chicken_-_Chikin.jpg) | Francesc Fort | CC BY-SA 4.0 |
+| `img/danh-gia/ga-4.webp` | [Old-style Korean fried chicken.jpg](https://commons.wikimedia.org/wiki/File:Old-style_Korean_fried_chicken.jpg) | Kjoonlee | CC BY-SA 4.0 |
+| `img/danh-gia/ga-5.webp` | [Korean fried chicken 240206.jpg](https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_240206.jpg) | Startandstar | CC0 |
+| `img/danh-gia/ga-6.webp` | [Korean fried chicken wings.jpg](https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_wings.jpg) | T.Tseng | CC BY 2.0 |
+| `img/danh-gia/canh-1.webp` | [Miyeok-guk.jpg](https://commons.wikimedia.org/wiki/File:Miyeok-guk.jpg) | 국립국어원 | CC BY-SA 2.0 kr |
+| `img/danh-gia/canh-2.webp` | [Miyeok Guk.jpg](https://commons.wikimedia.org/wiki/File:Miyeok_Guk.jpg) | Jaydub666 | CC BY 4.0 |
+| `img/danh-gia/canh-3.webp` | [Korean soup-Miyeokguk-01.jpg](https://commons.wikimedia.org/wiki/File:Korean_soup-Miyeokguk-01.jpg) | karendotcom127 | CC BY 2.0 |
