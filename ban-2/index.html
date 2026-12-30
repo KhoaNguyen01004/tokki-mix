@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Tokki Mix - Tự phối món Hàn, quán làm rồi giao tận nơi</title>
+<meta name="description" content="Đi qua từng quầy cùng thỏ Tokki, tự chọn cơm, đạm, rau, sốt. Thấy rõ thành phần, dị ứng và kcal trước khi đặt.">
+<meta name="theme-color" content="#fff4ec">
+<meta property="og:title" content="Tokki Mix - Tự phối món Hàn">
+<meta property="og:image" content="assets/img/mon/mon-com.webp">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preload" href="assets/fonts/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('local').hidden = false })</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#chinh">Tới nội dung chính</a>
+<p id="local" class="local" hidden>Trang cần chạy qua máy chủ cục bộ. Đóng tab này rồi nhấp đúp vào <b>mo-web.bat</b>.</p>
+<header class="top" id="top">
+  <a class="logo" href="#/" aria-label="Tokki Mix, về trang đầu"><img src="assets/img/logo.webp" width="760" height="247" alt=""></a>
+  <a class="don-btn" id="nutDon" href="#/don" hidden></a>
+  <a class="cart-btn" id="nutGio" href="#/gio"><svg aria-hidden="true"><use href="assets/icons.svg#handbag"/></svg><span>Giỏ</span> <b id="soGio">0</b></a>
+</header>
+<main id="chinh" tabindex="-1"><p class="cho">Tokki đang mở cửa quán…</p></main>
+
+<dialog id="hopDiUng" class="hop" aria-labelledby="h-di-ung">
+  <form method="dialog" id="formDiUng">
+    <h2 id="h-di-ung">Bạn có dị ứng gì không?</h2>
+    <p class="phu">Tokki sẽ khóa các món có chất đó, kể cả dầu mè và sốt mà bếp tự cho vào.</p>
+    <div class="chat" id="dsDiUng"></div>
+    <p class="nho">Lựa chọn này chỉ lưu trên máy của bạn. Bếp dùng chung dụng cụ nên không bảo đảm sạch tuyệt đối. Nếu dị ứng nặng, hãy gọi quán trước khi đặt.</p>
+    <div class="hai"><button class="btn soft" value="khong">Mình không dị ứng</button><button class="btn" value="co" id="luuDiUng" disabled>Lưu lựa chọn</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" popover="manual" role="status"></div>
+</body>
+</html>
