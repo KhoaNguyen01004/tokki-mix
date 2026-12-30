@@ -54,6 +54,6 @@ export async function moKho() {
   if (new URLSearchParams(location.search).has('tai-cho')) return TaiCho;
   try {
     const { db } = await import('./account.js'), het = new Promise((_, x) => setTimeout(() => x(new Error('qua lau')), 6000));
-    return await Promise.race([het, (async () => { let { data: { session } } = await db.auth.getSession(); if (!session) { const { data, error } = await db.auth.signInAnonymously(); if (error) throw error; session = data.session; } const k = may(db, session.user.id); await k.quan(); return k; })()]);
+    return await Promise.race([het, (async () => { let { data: { session } } = await db.auth.getSession(); if (!session) { const { data, error } = await db.auth.signInAnonymously(); if (error) throw error; session = data.session; } const k = may(db, session.user.id), q = await k.quan(); if ((q.ban ?? 1) < (QUAN.ban ?? 1)) throw new Error('thực đơn trên máy chủ cũ hơn trang, cần chạy supabase/seed.sql'); return k; })()]);
   } catch (e) { console.warn('Chạy tại chỗ:', e.message); return TaiCho; }
 }

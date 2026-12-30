@@ -47,11 +47,78 @@ const N = {
   // bếp tự cho, khách không chọn
   daume: { ten: 'Dầu mè', von: 250000, dd: [884, 0, 0, 100], di: ['me'], chay: 1 },
   me: { ten: 'Mè rang', von: 100000, dd: [573, 17.7, 23.4, 49.7], uoc: 1, di: ['me'], chay: 1, look: { k: 'rac' } },
+  // gà, canh: phần cố định của món
+  ucga: { ten: 'Ức gà phi lê', von: 90000, dd: [120, 22.5, 0, 2.6], uoc: 1, di: [], look: { k: 'garan', kieu: 'vien' } },
+  gamieng: { ten: 'Đùi gà góc tư', von: 76000, dd: [180, 17.5, 0, 12], uoc: 1, di: [], look: { k: 'garan', kieu: 'mieng' } },
+  galac: { ten: 'Ức gà không xương', von: 90000, dd: [120, 22.5, 0, 2.6], uoc: 1, di: [], look: { k: 'garan', kieu: 'lac' } },
+  botchien: { ten: 'Bột chiên giòn', von: 60000, dd: [350, 8, 77, 1], uoc: 1, di: ['gluten', 'daunanh'], chay: 1 },
+  botbap: { ten: 'Bột bắp', von: 40000, dd: [381, .3, 91, .1], uoc: 1, di: [], chay: 1 },
+  giaviga: { ten: 'Gia vị ướp', von: 1000, donvi: 'phần', dd: [180, 7, 36, 1], uoc: 1, di: ['daunanh', 'gluten'], chay: 1 },
+  dauan: { ten: 'Dầu ăn', von: 2000, donvi: 'phần', dd: [884, 0, 0, 100], uoc: 1, di: ['daunanh'], chay: 1 }, // g ghi ở món là phần dầu ước tính ngấm vào gà
+  rongcanh: { ten: 'Rong biển khô', von: 600000, dd: [250, 20, 42, 3], uoc: 1, di: [], chay: 1, look: { k: 'rongcanh' } },
+  dauhunon: { ten: 'Đậu hũ non', von: 60000, dd: [55, 5.3, 2.2, 2.7], uoc: 1, di: ['daunanh'], chay: 1, moi: 'Đậu hũ non mềm mịn, húp cùng nước canh.', look: { k: 'khoi', m: 'dauhu', s: .5 } },
+  dauhucanh: { ten: 'Đậu hũ non', von: 60000, dd: [55, 5.3, 2.2, 2.7], uoc: 1, di: ['daunanh'], chay: 1, look: { k: 'daucanh', m: 'dauhu' } },
+  kimchicanh: { ten: 'Kim chi', von: 70000, dd: [15, 1.1, 2.4, .5], di: ['ca', 'giapxac'], look: { k: 'kimchicanh', m: 'kimchi' } },
+  tuongot: { ten: 'Tương ớt gochujang', von: 130000, dd: [200, 5, 43, 2], uoc: 1, di: ['daunanh', 'gluten'], chay: 1 },
+  hanhla: { ten: 'Hành lá', von: 40000, dd: [32, 1.8, 7.3, .2], di: [], chay: 1, look: { k: 'hanh' } },
+  toi: { ten: 'Tỏi', von: 40000, dd: [149, 6.4, 33, .5], di: [], chay: 1 },
+  giavicanh: { ten: 'Gia vị nước dùng', von: 500, donvi: 'phần', dd: [90, 9, 12, .5], uoc: 1, di: ['daunanh', 'gluten', 'ca'] },
+  hopcanh: { ten: 'Hộp, muỗng', von: 2500, donvi: 'bộ', di: [], khongAn: 1 },
+  hopga: { ten: 'Hộp giấy', von: 1600, donvi: 'cái', di: [], khongAn: 1 },
+  // topping của canh
+  trungcanh: { ten: 'Trứng', von: 3000, donvi: 'quả', dd: [143, 12.6, .7, 9.5], uoc: 1, di: ['trung'], moi: 'Trứng thái sợi, bé nào cũng thích.', look: { k: 'soi', color: '#f6cf5a', tip: '#fff0b8', n: 40, r: .06, flat: .4, vary: .22, rough: .5 } },
+  heobam: { ten: 'Thịt heo bằm', von: 90000, dd: [212, 17, 0, 16], uoc: 1, di: ['daunanh', 'gluten'], moi: 'Heo bằm ngọt nước, húp là ghiền.', look: { k: 'lat', m: 'heobam', s: .62, n: 6 } },
+  bachi: { ten: 'Ba chỉ heo', von: 187000, dd: [518, 9.3, 0, 53], uoc: 1, di: [], moi: 'Ba chỉ béo nhẹ, hợp nhất với canh kim chi.', look: { k: 'lat', m: 'bachi', s: .95, n: 4 } },
+  thapcam: { ten: 'Thập cẩm (bò, tôm, nấm)', von: 176000, vonUoc: 1, dd: [86, 14.9, 2.6, 1.8], uoc: 1, di: ['daunanh', 'gluten', 'me', 'giapxac'], moi: 'Thập cẩm có đủ bò, tôm và nấm trong một tô.', look: { k: 'thapcam', gom: ['bo', 'tom', 'namkim'] } },
+  // sốt và bột cho gà
+  sotcay: { ten: 'Sốt cay Hàn Quốc', von: 80000, dd: [190, 3, 42, 1.5], uoc: 1, di: ['daunanh', 'gluten'], chay: 1, moi: 'Sốt cay ngọt áo đều từng miếng, đúng kiểu quán Hàn.', look: { k: 'ao', c: '#841504' } },
+  sotmatong: { ten: 'Sốt mật ong', von: 80000, dd: [260, 1, 64, .5], uoc: 1, di: ['daunanh', 'gluten'], moi: 'Mật ong ngọt thanh, không cay.', look: { k: 'ao', c: '#a06409', mo: .8 } },
+  sotbbq: { ten: 'Sốt BBQ', von: 80000, dd: [170, 1, 40, .5], uoc: 1, di: ['daunanh', 'gluten'], moi: 'BBQ khói nhẹ, ngọt mặn vừa miệng.', look: { k: 'ao', c: '#421206' } },
+  sotphomaiga: { ten: 'Sốt phô mai', von: 120000, dd: [250, 6, 8, 21], uoc: 1, di: ['sua'], chay: 1, moi: 'Phô mai béo phủ lên gà giòn, khỏi bàn.', look: { k: 'ao', c: '#c88705', phu: .5, day: 1.6 } },
+  sotbotoi: { ten: 'Sốt bơ tỏi', von: 100000, dd: [420, 2, 12, 41], uoc: 1, di: ['sua'], chay: 1, moi: 'Bơ tỏi thơm lừng, mở hộp là biết liền.', look: { k: 'ao', c: '#d39b17', mo: .55, vun: '#f6e6b4' } },
+  sotteriyaki: { ten: 'Sốt teriyaki', von: 80000, dd: [150, 4, 32, .2], uoc: 1, di: ['daunanh', 'gluten'], chay: 1, moi: 'Teriyaki mặn ngọt, dễ ăn.', look: { k: 'ao', c: '#5a250a', mo: .85 } },
+  botphomai: { ten: 'Bột phô mai', von: 2000, donvi: 'phần', dd: [480, 12, 50, 26], uoc: 1, di: ['sua'], chay: 1, moi: 'Lắc phô mai, mằn mặn béo béo.', look: { k: 'ao', c: '#d38f03', kho: 1 } },
+  botrongbien: { ten: 'Bột rong biển', von: 2000, donvi: 'phần', dd: [300, 15, 45, 6], uoc: 1, di: ['me'], chay: 1, moi: 'Rong biển thơm mùi biển, ăn không ngán.', look: { k: 'ao', c: '#2d421a', kho: 1 } },
+  botbbq: { ten: 'Bột BBQ', von: 2000, donvi: 'phần', dd: [330, 8, 65, 4], uoc: 1, di: ['daunanh', 'gluten'], chay: 1, moi: 'Bột BBQ khói nhẹ, lắc đều là xong.', look: { k: 'ao', c: '#7c2d10', kho: 1 } },
+  bottrungmuoi: { ten: 'Bột trứng muối', von: 1000, donvi: 'phần', dd: [470, 14, 48, 25], uoc: 1, di: ['trung', 'sua'], moi: 'Trứng muối bùi bùi, món nhiều người gọi lại.', look: { k: 'ao', c: '#bf7206', kho: 1 } },
+  // nước: mỗi vị là một ly 500 ml. c, c2: màu ở mặt và ở đáy; trai: thứ thả vào ly
+  tradao: { ten: 'Trà đào', von: 7500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Trà đào thơm, thêm mấy miếng đào giòn.', look: { k: 'nuoc', c: '#cf6b0d', c2: '#a7410e', trai: ['dao', 'dao', 'dao'] } },
+  travai: { ten: 'Trà vải', von: 7500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Trà vải ngọt mát, giải cay rất đã.', look: { k: 'nuoc', c: '#e8805a', c2: '#d3452f', trai: ['vai', 'vai', 'vai'] } },
+  tradau: { ten: 'Trà dâu', von: 7500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#d51e14', c2: '#99131e', trai: ['dau', 'dau', 'dau'] } },
+  trachanhday: { ten: 'Trà chanh dây', von: 7500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Chanh dây chua thanh, uống là tỉnh.', look: { k: 'nuoc', c: '#d69102', c2: '#b96605', trai: ['chanhday', 'chanhday'], hat: 1 } },
+  tratac: { ten: 'Trà tắc mật ong', von: 6500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Trà tắc mật ong dịu cổ.', look: { k: 'nuoc', c: '#be7e16', c2: '#9a520e', trai: ['tac', 'tac', 'tac', 'tac'] } },
+  tracamsa: { ten: 'Trà cam sả', von: 8500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Cam sả thơm nhẹ, hợp với đồ chiên.', look: { k: 'nuoc', c: '#d87807', c2: '#af4b0d', trai: ['cam', 'cam', 'xa'] } },
+  tradautam: { ten: 'Trà dâu tằm', von: 7500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#731535', c2: '#400721', trai: ['dautam', 'dautam', 'dautam'] } },
+  trakiwi: { ten: 'Trà kiwi', von: 8000, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#96a32e', c2: '#68801a', trai: ['kiwi', 'kiwi', 'kiwi'] } },
+  sodadau: { ten: 'Soda dâu', von: 7700, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, moi: 'Soda dâu sủi bọt, uống cùng gà là đúng bài.', look: { k: 'nuoc', c: '#ff3f3f', c2: '#b4121f', trai: ['dau', 'dau', 'dau'], ga: 1 } },
+  sodavietquat: { ten: 'Soda việt quất', von: 7700, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#4b4bdf', c2: '#271d7c', trai: ['vietquat', 'vietquat', 'vietquat', 'vietquat'], ga: 1 } },
+  sodadao: { ten: 'Soda đào', von: 7700, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#ff9448', c2: '#e95b07', trai: ['dao', 'dao', 'dao'], ga: 1 } },
+  sodatao: { ten: 'Soda táo xanh', von: 7700, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, moi: 'Táo xanh chua nhẹ, mát rượi.', look: { k: 'nuoc', c: '#b3ec42', c2: '#4b901c', trai: ['tao', 'tao', 'tao'], ga: 1 } },
+  sodachanh: { ten: 'Soda chanh', von: 7200, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, moi: 'Soda chanh sảng khoái, ít ngọt gắt.', look: { k: 'nuoc', c: '#e5f16d', c2: '#b5d027', trai: ['chanh', 'chanh', 'chanh'], ga: 1 } },
+  sodavai: { ten: 'Soda vải', von: 7200, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#ff8390', c2: '#f04c66', trai: ['vai', 'vai', 'vai'], ga: 1 } },
+  sodakiwi: { ten: 'Soda kiwi', von: 8200, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#c6eb35', c2: '#5e8718', trai: ['kiwi', 'kiwi', 'kiwi'], ga: 1 } },
+  trasuatt: { ten: 'Trà sữa truyền thống', von: 9225, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua'], chay: 1, moi: 'Trà sữa trân châu, món quen không bao giờ sai.', look: { k: 'nuoc', c: '#c9884f', c2: '#aa6f3f', duc: 1, tranchau: 1 } },
+  trasuamatcha: { ten: 'Trà sữa matcha', von: 11725, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua'], chay: 1, moi: 'Matcha thơm, hơi đắng nhẹ ở cuối.', look: { k: 'nuoc', c: '#97b957', c2: '#d6dca4', duc: 1, tranchau: 1, rac: '#527b20' } },
+  trasuasocola: { ten: 'Trà sữa socola', von: 11225, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua', 'daunanh'], chay: 1, look: { k: 'nuoc', c: '#7a492d', c2: '#5f321a', duc: 1, tranchau: 1, vach: '#291107', rac: '#291107' } },
+  trasuakhoaimon: { ten: 'Trà sữa khoai môn', von: 11225, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua'], chay: 1, moi: 'Khoai môn bùi, màu tím xinh.', look: { k: 'nuoc', c: '#ab7dc9', c2: '#8f61b7', duc: 1, tranchau: 1, trai: ['khoaimon', 'khoaimon', 'khoaimon'] } },
+  trasuadau: { ten: 'Trà sữa dâu', von: 11225, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua'], chay: 1, look: { k: 'nuoc', c: '#f3888f', c2: '#e65867', duc: 1, tranchau: 1, trai: ['dau', 'dau'] } },
+  trasuacaramel: { ten: 'Trà sữa caramel', von: 11225, donvi: 'ly', ml: 1, dd: [72, 1.2, 11.5, 2.4], uoc: 1, di: ['sua'], chay: 1, look: { k: 'nuoc', c: '#d78f3e', c2: '#ab6e30', duc: 1, tranchau: 1, vach: '#7c3801' } },
+  nuocgao: { ten: 'Nước gạo Hàn Quốc', von: 10000, donvi: 'ly', ml: 1, dd: [45, .3, 11, 0], uoc: 1, di: ['gluten'], chay: 1, moi: 'Nước gạo ngọt dịu, người Hàn hay uống sau bữa ăn.', look: { k: 'nuoc', c: '#e4ce9c', c2: '#ceb375', duc: .9, gao: 1 } },
+  suachuoi: { ten: 'Sữa chuối Hàn Quốc', von: 10000, donvi: 'ly', ml: 1, dd: [78, 2.4, 12, 2.2], uoc: 1, di: ['sua'], chay: 1, moi: 'Sữa chuối béo thơm, dịu cay cực nhanh.', look: { k: 'nuoc', c: '#ffdf5d', c2: '#f8ce32', duc: 1, trai: ['chuoi', 'chuoi', 'chuoi'] } },
+  traluamach: { ten: 'Trà lúa mạch', von: 5000, donvi: 'ly', ml: 1, dd: [2, 0, .4, 0], uoc: 1, di: ['gluten'], chay: 1, moi: 'Trà lúa mạch không đường, gần như không có kcal.', look: { k: 'nuoc', c: '#9a601e', c2: '#733d0b', lua: 1 } },
+  nuocmo: { ten: 'Nước mơ Hàn Quốc', von: 9000, donvi: 'ly', ml: 1, dd: [42, .1, 10.5, 0], uoc: 1, di: [], chay: 1, look: { k: 'nuoc', c: '#e1c32a', c2: '#9e8423', trai: ['mo', 'mo', 'mo'] } },
+  traque: { ten: 'Trà quế mật ong', von: 8000, donvi: 'ly', ml: 1, dd: [36, 0, 9, 0], uoc: 1, di: [], chay: 1, moi: 'Trà quế thơm ấm, có mật ong.', look: { k: 'nuoc', c: '#934410', c2: '#612505', trai: ['que', 'que'] } },
+  suadau: { ten: 'Sữa dâu tươi', von: 11000, donvi: 'ly', ml: 1, dd: [75, 2.3, 11.5, 2.2], uoc: 1, di: ['sua'], chay: 1, moi: 'Sữa dâu tươi, đáy ly toàn dâu dầm.', look: { k: 'nuoc', c: '#f9adad', c2: '#d71a2e', duc: 1, trai: ['dau', 'dau', 'dau'], vach: '#b31328' } },
+  nuocchanh: { ten: 'Nước chanh mật ong', von: 6500, donvi: 'ly', ml: 1, dd: [32, .1, 8, 0], uoc: 1, di: [], chay: 1, moi: 'Chanh mật ong chua dịu, dễ uống.', look: { k: 'nuoc', c: '#f1d740', c2: '#c09b1c', trai: ['chanh', 'chanh', 'chanh'] } },
   hop: { ten: 'Hộp, đũa, muỗng', von: 3500, donvi: 'bộ', di: [], khongAn: 1 },
 };
 const rau = ['carot', 'dualeo', 'boxoi', 'giado', 'bapcai', 'kimchi'];
 
+/** Nhóm món trên trang đầu, theo đúng thứ tự hiện ra. Món không ghi `nhom` là món chính. */
+export const NHOM = { chinh: 'Món chính', ga: 'Gà Hàn Quốc', canh: 'Canh nóng', nuoc: 'Nước uống' };
+
 export const QUAN = {
+  ban: 2, // đợt thực đơn: tăng lên mỗi khi thêm món mà bản cũ trên máy chủ chưa có, rồi chạy lại supabase/seed.sql
   id: 'tokki', ten: 'Tokki Mix', la_demo: true, dia_chi: 'Điểm mẫu tại Thảo Điền, TP.HCM', vi_tri: [10.8035, 106.7335],
   // Giá một phần = `gia` của tô + `gia` từng món. Tách từ bảng của khách: chọn một món chính thì ra đúng giá cũ.
   // số tạm, chờ bên khách xác nhận. toiDa: đủ phủ hết TP.HCM (gồm Bình Dương, Vũng Tàu cũ). moiXe: một xe máy chở tối đa mấy phần
@@ -81,5 +148,34 @@ export const QUAN = {
         { id: 'rau', ten: 'Rau', hoi: 'Chọn tới 4 loại rau, đã gồm trong giá.', it: 0, nhieu: 4, chon: ['carot', 'dualeo', 'boxoi', 'cucai', 'bapcai'].map(id => ({ id, g: 30 })) },
         { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đậm vị? Phần này tính thêm tiền.', it: 0, nhieu: 3, chon: [{ id: 'phomai', g: 20, gia: 6000 }, { id: 'xucxich', g: 30, gia: 5000 }, { id: 'kimchi', g: 30, gia: 3000 }, { id: 'mayo', g: 15, gia: 2000 }, { id: 'sotphomai', g: 20, gia: 4000 }] },
       ], kem: [{ id: 'gim', g: 3, sl: 1 }, { id: 'trungcuon', g: 50, sl: 1, bo_duoc: true }, { id: 'daume', g: 5, bo_duoc: true }, { id: 'me', g: 2, bo_duoc: true }, { id: 'hop', sl: 1 }] },
+    // Gà: giá theo bảng của khách. Sốt bơ tỏi, teriyaki và bột BBQ chỉ có cost trong bảng, giá bán là đề xuất.
+    { id: 'gavien', nhom: 'ga', ten: 'Gà popcorn', phu: 'Gà viên chiên giòn', mo_ta: 'Gà viên chiên giòn, áo sốt bạn chọn.', vat: 'hop', gia: 35000, gom: 'Giá một hộp', gom2: 'đã gồm gà viên chiên giòn. Sốt cộng thêm như trên, không lấy sốt cũng được.', khong: 'truyền thống', goi_y: { sot: ['sotcay'] },
+      buoc: [{ id: 'sot', ten: 'Sốt', hoi: 'Áo gà với sốt gì nè?', it: 0, nhieu: 1, cay: ['sotcay'], chon: [{ id: 'sotcay', g: 25, gia: 4000 }, { id: 'sotmatong', g: 25, gia: 4000 }, { id: 'sotbbq', g: 25, gia: 4000 }, { id: 'sotphomaiga', g: 25, gia: 7000 }, { id: 'sotbotoi', g: 25, gia: 5000 }, { id: 'sotteriyaki', g: 25, gia: 4000 }] }],
+      kem: [{ id: 'ucga', g: 150 }, { id: 'botchien', g: 25 }, { id: 'botbap', g: 10 }, { id: 'giaviga', g: 6, sl: 1 }, { id: 'dauan', g: 15, sl: 1 }, { id: 'hop', sl: 1 }] },
+    { id: 'gamieng', nhom: 'ga', ten: 'Gà nguyên miếng', phu: 'Đùi gà góc tư', mo_ta: 'Đùi gà góc tư chiên giòn, ăn cả xương.', vat: 'hop', gia: 39000, gom: 'Giá một hộp', gom2: 'đã gồm gà nguyên miếng chiên giòn. Sốt cộng thêm như trên, không lấy sốt cũng được.', khong: 'chiên giòn', goi_y: { sot: ['sotmatong'] },
+      buoc: [{ id: 'sot', ten: 'Sốt', hoi: 'Áo gà với sốt gì nè?', it: 0, nhieu: 1, cay: ['sotcay'], chon: [{ id: 'sotcay', g: 25, gia: 6000 }, { id: 'sotmatong', g: 25, gia: 6000 }, { id: 'sotphomaiga', g: 25, gia: 10000 }] }],
+      kem: [{ id: 'gamieng', g: 220 }, { id: 'botchien', g: 25 }, { id: 'botbap', g: 10 }, { id: 'giaviga', g: 6, sl: 1 }, { id: 'dauan', g: 15, sl: 1 }, { id: 'hop', sl: 1 }] },
+    { id: 'galac', nhom: 'ga', ten: 'Gà lắc', phu: 'Không xương', mo_ta: 'Gà không xương, lắc cùng bột bạn chọn.', vat: 'hop', gia: 29000, gom: 'Giá một hộp', gom2: 'đã gồm gà và một loại bột.', goi_y: { bot: ['botphomai'] },
+      buoc: [{ id: 'bot', ten: 'Bột lắc', hoi: 'Lắc gà với bột gì đây?', it: 1, nhieu: 1, chon: [{ id: 'botphomai', g: 8, gia: 3000 }, { id: 'botrongbien', g: 8 }, { id: 'botbbq', g: 8 }, { id: 'bottrungmuoi', g: 8, gia: 6000 }] }],
+      kem: [{ id: 'galac', g: 120 }, { id: 'botchien', g: 20 }, { id: 'botbap', g: 10 }, { id: 'giaviga', g: 6, sl: 1 }, { id: 'dauan', g: 15, sl: 1 }, { id: 'hopga', sl: 1 }] },
+    // Canh: tôm ở canh kim chi, thanh cua, nấm và đậu hũ thêm không có giá bán trong bảng nên lấy theo giá các món đang bán.
+    { id: 'canhrong', nhom: 'canh', ten: 'Canh rong biển', phu: 'Miyeok-guk', mo_ta: 'Nước thanh, rong biển và đậu hũ non.', vat: 'canh', nuoc: ['#72733a', '#3f4a20'], gia: 18000, gom: 'Giá một tô', gom2: 'đã gồm rong biển và đậu hũ non. Không thêm gì cũng ngon.', khong: 'truyền thống', goi_y: { dam: ['bo'], them: [] },
+      buoc: [
+        { id: 'dam', ten: 'Món chính', hoi: 'Canh nấu với gì? Lấy tới 2 loại, hoặc để nguyên.', it: 0, nhieu: 2, chon: [{ id: 'trungcanh', g: 50, sl: 1, gia: 4000 }, { id: 'heobam', g: 30, gia: 11000 }, { id: 'bo', g: 30, gia: 7000 }, { id: 'tom', g: 30, gia: 7000 }, { id: 'thapcam', g: 45, gia: 11000 }] },
+        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đầy tô? Phần này tính thêm tiền.', it: 0, nhieu: 3, chon: [{ id: 'dauhunon', g: 30, gia: 2000 }, { id: 'thanhcua', g: 30, gia: 6000 }, { id: 'namkim', g: 30, gia: 2000 }] },
+      ], kem: [{ id: 'rongcanh', g: 5 }, { id: 'dauhucanh', g: 50, bo_duoc: true }, { id: 'toi', g: 3, bo_duoc: true }, { id: 'daume', g: 5, bo_duoc: true }, { id: 'giavicanh', g: 8, sl: 1 }, { id: 'hopcanh', sl: 1 }] },
+    { id: 'canhkimchi', nhom: 'canh', ten: 'Canh kim chi', phu: 'Kimchi-jjigae', mo_ta: 'Chua cay, nóng hổi, có đậu hũ non.', vat: 'canh', nuoc: ['#94280a', '#5a1204'], gia: 22000, gom: 'Giá một tô', gom2: 'đã gồm kim chi và đậu hũ non. Không thêm gì cũng ngon.', khong: 'truyền thống', goi_y: { dam: ['bachi'], them: [] },
+      buoc: [
+        { id: 'dam', ten: 'Món chính', hoi: 'Canh nấu với gì? Lấy tới 2 loại, hoặc để nguyên.', it: 0, nhieu: 2, cay: true, cayTu: 1, chon: [{ id: 'bachi', g: 30, gia: 3000 }, { id: 'bo', g: 30, gia: 7000 }, { id: 'xucxich', g: 40, gia: 5000 }, { id: 'tom', g: 30, gia: 7000 }, { id: 'thapcam', g: 45, gia: 13000 }] },
+        { id: 'them', ten: 'Topping', hoi: 'Thêm gì cho đầy tô? Phần này tính thêm tiền.', it: 0, nhieu: 3, chon: [{ id: 'phomai', g: 20, gia: 5000 }, { id: 'thanhcua', g: 30, gia: 6000 }, { id: 'namkim', g: 30, gia: 2000 }] },
+      ], kem: [{ id: 'kimchicanh', g: 60 }, { id: 'dauhucanh', g: 50, bo_duoc: true }, { id: 'tuongot', g: 10 }, { id: 'hanhla', g: 5, bo_duoc: true }, { id: 'toi', g: 3, bo_duoc: true }, { id: 'daume', g: 2, bo_duoc: true }, { id: 'giavicanh', g: 8, sl: 1 }, { id: 'hopcanh', sl: 1 }] },
+    { id: 'tra', nhom: 'nuoc', ten: 'Trà trái cây', phu: 'Ly 500 ml', mo_ta: 'Trà pha lạnh cùng trái cây, 8 vị.', vat: 'ly', goi_y: { dam: ['tradao'] },
+      buoc: [{ id: 'dam', ten: 'Vị', hoi: 'Bạn uống trà gì?', it: 1, nhieu: 1, chon: [{ id: 'tradao', g: 500, gia: 20000 }, { id: 'travai', g: 500, gia: 20000 }, { id: 'tradau', g: 500, gia: 20000 }, { id: 'trachanhday', g: 500, gia: 20000 }, { id: 'tratac', g: 500, gia: 18000 }, { id: 'tracamsa', g: 500, gia: 20000 }, { id: 'tradautam', g: 500, gia: 20000 }, { id: 'trakiwi', g: 500, gia: 22000 }] }], kem: [] },
+    { id: 'soda', nhom: 'nuoc', ten: 'Soda trái cây', phu: 'Ly 500 ml', mo_ta: 'Soda có ga, mát và sủi bọt, 7 vị.', vat: 'ly', goi_y: { dam: ['sodadau'] },
+      buoc: [{ id: 'dam', ten: 'Vị', hoi: 'Soda vị gì cho mát?', it: 1, nhieu: 1, chon: [{ id: 'sodadau', g: 500, gia: 22000 }, { id: 'sodavietquat', g: 500, gia: 22000 }, { id: 'sodadao', g: 500, gia: 22000 }, { id: 'sodatao', g: 500, gia: 20000 }, { id: 'sodachanh', g: 500, gia: 20000 }, { id: 'sodavai', g: 500, gia: 22000 }, { id: 'sodakiwi', g: 500, gia: 24000 }] }], kem: [] },
+    { id: 'trasua', nhom: 'nuoc', ten: 'Trà sữa', phu: 'Ly 500 ml', mo_ta: 'Trà sữa có trân châu, 6 vị.', vat: 'ly', goi_y: { dam: ['trasuatt'] },
+      buoc: [{ id: 'dam', ten: 'Vị', hoi: 'Trà sữa vị nào đây?', it: 1, nhieu: 1, chon: [{ id: 'trasuatt', g: 500, gia: 25000 }, { id: 'trasuamatcha', g: 500, gia: 27000 }, { id: 'trasuasocola', g: 500, gia: 27000 }, { id: 'trasuakhoaimon', g: 500, gia: 27000 }, { id: 'trasuadau', g: 500, gia: 27000 }, { id: 'trasuacaramel', g: 500, gia: 27000 }] }], kem: [] },
+    { id: 'nuochan', nhom: 'nuoc', ten: 'Nước Hàn Quốc', phu: 'Ly 500 ml', mo_ta: 'Nước gạo, sữa chuối, trà lúa mạch và nhiều vị khác.', vat: 'ly', goi_y: { dam: ['nuocgao'] },
+      buoc: [{ id: 'dam', ten: 'Vị', hoi: 'Thử vị Hàn nào nè?', it: 1, nhieu: 1, chon: [{ id: 'nuocgao', g: 500, gia: 25000 }, { id: 'suachuoi', g: 500, gia: 25000 }, { id: 'traluamach', g: 500, gia: 15000 }, { id: 'nuocmo', g: 500, gia: 22000 }, { id: 'traque', g: 500, gia: 22000 }, { id: 'suadau', g: 500, gia: 27000 }, { id: 'nuocchanh', g: 500, gia: 18000 }] }], kem: [] },
   ],
 };

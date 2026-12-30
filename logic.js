@@ -1,6 +1,6 @@
 // Luật của quán: giá, thành phần, dị ứng, kcal, phí ship, trạng thái đơn. Không đụng giao diện. Kiểm tra: node test.mjs
 // Máy chủ (supabase/schema.sql) tính lại y hệt; trình duyệt chỉ dùng để hiển thị trước.
-import { DI_UNG } from './du-lieu.js';
+import { CAY, DI_UNG } from './du-lieu.js';
 export const maOf = o => o.ma ?? o.id;
 export const monOf = (quan, id) => quan.mon.find(m => m.id === id && !m.sap_co);
 const lam1000 = n => Math.round(n / 1000) * 1000;
@@ -14,7 +14,14 @@ export function thanhPhan(quan, pick) {
 }
 export const giaMon = (quan, pick) => thanhPhan(quan, pick).reduce((s, p) => s + p.gia, monOf(quan, pick.mon).gia ?? 0);
 export const vonMon = (quan, pick) => Math.round(thanhPhan(quan, pick).reduce((s, p) => s + (p.n.donvi ? p.n.von * (p.sl ?? 1) : p.n.von * p.g / 1000), 0));
-export const giaTu = mon => (mon.gia ?? 0) + Math.min(...mon.buoc.find(b => b.id === 'dam').chon.map(o => o.gia));
+/** Giá thấp nhất: giá gốc cộng món rẻ nhất ở mỗi bước bắt buộc. */
+export const giaTu = mon => mon.buoc.filter(b => b.it).reduce((s, b) => s + Math.min(...b.chon.map(o => o.gia ?? 0)), mon.gia ?? 0);
+/** Đã chọn đủ những bước bắt buộc có tính tiền, tức là giá đang hiện là giá thật. */
+export const duGia = (mon, pick) => mon.buoc.every(b => !b.it || !b.chon.some(o => o.gia) || pick.chon[b.id]?.length);
+/** Bước có hỏi độ cay. `cay` là true (luôn hỏi) hoặc danh sách loại sốt cay (chỉ hỏi khi khách lấy loại đó). */
+export const hoiCay = (mon, pick) => mon.buoc.find(b => (Array.isArray(b.cay) ? b.cay.some(ma => pick.chon[b.id]?.includes(ma)) : b.cay));
+/** Chữ độ cay của một phần; món không hỏi độ cay (nước, gà không sốt cay) thì để trống. */
+export const chuCay = (quan, pick) => { const mon = monOf(quan, pick?.mon); return mon && hoiCay(mon, pick) ? CAY[pick.cay ?? 0] : ''; };
 
 /** Lỗi khiến phần ăn chưa bán được; mảng rỗng là hợp lệ. */
 export function loi(quan, pick) {
@@ -74,8 +81,11 @@ export function tinhDon(quan, items, kieu, diem) {
   const tien = items.reduce((s, i) => s + giaMon(quan, i.pick) * i.sl, 0), s = kieu === 'giao' && diem ? phiShip(quan, diem, demPhan(items)) : null;
   return { tien, ship: s?.phi ?? 0, km: s?.km ?? 0, tong: tien + (s?.phi ?? 0), xa: kieu === 'giao' && !!diem && !s };
 }
-/** Tên ngắn cho phần ăn: "Cơm trộn thịt bò, tôm". */
-export const tenPhan = (quan, pick) => { return [monOf(quan, pick.mon).ten, (pick.chon.dam ?? []).map(d => quan.nguyen_lieu[d].ten.toLowerCase()).join(', ')].filter(Boolean).join(' '); };
+const ha = t => t[0].toLowerCase() + t.slice(1); // chỉ hạ chữ đầu, giữ tên riêng như Hàn Quốc, BBQ
+/** Tên ngắn cho phần ăn: "Cơm trộn thịt bò, tôm", "Gà popcorn sốt cay Hàn Quốc", "Canh kim chi truyền thống". Nước thì gọi thẳng tên vị. */
+export const tenPhan = (quan, pick) => { const mon = monOf(quan, pick.mon), ds = (pick.chon.dam ?? pick.chon.sot ?? pick.chon.bot ?? []).map(d => quan.nguyen_lieu[d]?.ten).filter(Boolean); return mon.vat === 'ly' && ds.length ? ds.join(', ') : [mon.ten, ds.map(ha).join(', ') || mon.khong].filter(Boolean).join(' '); };
+/** Tên một dòng trong đơn đã đặt: "Trà trái cây" không đủ rõ nên gọi tên vị, món khác giữ tên lưu trong đơn. */
+export const tenDong = (quan, x) => (monOf(quan, x.pick?.mon)?.vat === 'ly' ? tenPhan(quan, x.pick) : x.ten);
 export const boDau = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 /** Mã ngẫu nhiên. crypto.randomUUID chỉ có trên https và localhost, còn mở qua địa chỉ Wi-Fi thì phải tự ghép. */
 export const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));

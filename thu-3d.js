@@ -1,6 +1,7 @@
 // Xưởng ảnh: chụp ảnh nhỏ của từng nguyên liệu và ảnh từng món từ mẫu 3D. Mở /thu-3d.html để xem mọi mẫu; ?gui=1 thì gửi ảnh về tools/nhan-anh.mjs để lưu.
 import * as T from './vendor/three.js';
 import * as K from './vatlieu.js';
+import * as O from './dodung.js';
 import { taiMau, loadTokki } from './scene.js';
 import { Rabbit } from './tokki.js';
 import { QUAN as Q } from './du-lieu.js';
@@ -23,12 +24,12 @@ async function xeMay() {
   const k = new Rabbit(await loadTokki(), { tilt: 0 }); k.update(.4, true); k.o.scale.setScalar(.92); k.o.rotation.y = .95; k.o.position.set(-.2, .62, 0); g.add(k.o); g.position.x = .05; return g;
 }
 const gui = Qs.has('gui'), ra = async (ten, url) => { document.getElementById('ra').insertAdjacentHTML('beforeend', `<figure><img src="${url}" alt=""><figcaption>${ten}</figcaption></figure>`); if (gui) await fetch('http://localhost:5199/' + ten, { method: 'POST', body: url }); };
-const N = Q.nguyen_lieu, lib = await taiMau(Object.values(N).map(n => n.look));
-for (const [id, n] of Object.entries(N)) if (n.look && can(id)) { const { o, area } = K.khay(), m = K.bayKhay(n.look, area, lib, 4); if (!m) continue; o.add(m); o.rotation.y = -.22; await ra(id, chup(o, 390, 300, 48, .2, 4.5)); }
+const N = Q.nguyen_lieu, lib = await taiMau(Object.values(N).map(n => n.look)), looks = Object.fromEntries(Object.entries(N).map(([k, n]) => [k, n.look])); await document.fonts?.load('800 88px Grandstander').catch(() => {}); // nhãn ly vẽ bằng phông này
+for (const [id, n] of Object.entries(N)) if (n.look && !O.NEN.includes(n.look.k) && can(id)) { if (n.look.k === 'nuoc') { await ra(id, chup(O.lyDay(n.look, 2), 390, 300, 18, 1.92, 9.2)); continue; } const { o, area } = K.khay(), m = O.bayKhay(n.look, area, lib, 4, looks); if (!m) continue; o.add(m); o.rotation.y = -.22; await ra(id, chup(o, 390, 300, 48, .2, 4.5)); }
 for (const mon of Q.mon.filter(m => !m.sap_co && can('mon-' + m.id))) {
   if (mon.vat === 'cuon') { const { o } = K.manh(), g = new T.Group(), ds = [...['dam', 'rau', 'them'].flatMap(b => mon.goi_y[b]).map(ma => N[ma].look), N.trungcuon.look]; g.add(o); for (let i = 0; i < K.KHOANH.so; i++) { const k = K.khoanh(ds, N.com.look, i + 1), c = K.choKhoanh(i); k.children[0].rotation.y = i * 1.7; k.position.set(...c.p); k.rotation.set(...c.e); g.add(k); } await ra('mon-' + mon.id, chup(g, 900, 760, 50, .2, 10.2)); continue; }
-  const { o, area } = K.bowl(), g = new T.Group(); g.add(o); const ds = [...mon.buoc.flatMap(b => mon.goi_y[b.id].map(ma => ({ ...N[b.chon.find(x => maOf(x) === ma).id].look, dam: b.id === 'dam' }))), ...mon.kem.map(k => N[k.id].look).filter(Boolean)], co = ds.filter(K.canCho).sort((a, b) => !!b.dam - !!a.dam), cho = K.chia(co, true);
-  ds.forEach((l, i) => { const k = K.bay(l, area, lib, co.includes(l) ? cho[co.indexOf(l)] : null, i + 11); k.set(9); g.add(k.o); }); await ra('mon-' + mon.id, chup(g, 900, 760, 50, .78, 11.4));
+  const { o, area, giua } = (O.DO[mon.vat] ?? O.DO.to)(mon), g = new T.Group(); g.add(o); const ds = [...mon.buoc.flatMap(b => mon.goi_y[b.id].map(ma => ({ ...N[b.chon.find(x => maOf(x) === ma).id].look, dam: b.id === 'dam' }))), ...mon.kem.map(k => N[k.id].look).filter(Boolean)], co = ds.filter(O.canCho).sort((a, b) => !!b.dam - !!a.dam), cho = K.chia(co, giua ?? true);
+  ds.forEach((l, i) => { const k = O.bay(l, area, lib, co.includes(l) ? cho[co.indexOf(l)] : null, i + 11, looks); k.set(9); g.add(k.o); }); await ra('mon-' + mon.id, mon.vat === 'ly' ? chup(g, 900, 760, 18, 1.92, 9.2) : mon.vat === 'hop' ? chup(g, 900, 760, 46, .8, 10.4) : chup(g, 900, 760, 50, .78, 11.4));
 }
 // hình nhỏ cho trò chơi lúc chờ (cho.js)
 for (const [t, m, e] of [['trung', 'trung', [.5, .3, 0]], ['tom', 'tom', [.5, .5, .2]], ['dualeo', 'dualeo', [1, .3, 0]], ['xucxich', 'xucxich', [1, .4, 0]], ['kimchi', 'kimchi', [.4, .4, 0]]]) if (can('vat-' + t)) { const g = new T.Group(), o = lib[m].clone(); o.scale.setScalar(2.6); o.rotation.set(...e); g.add(o); const b = new T.Box3().setFromObject(g), c = b.getCenter(V(0, 0, 0)); o.position.sub(c); await ra('vat-' + t, chup(g, 128, 128, 18, 0, 7.2)); }

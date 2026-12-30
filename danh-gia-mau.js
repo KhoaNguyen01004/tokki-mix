@@ -2,6 +2,7 @@
 export const GU = { cay: 'Mê cay', nhat: 'Ăn nhạt', it_beo: 'Ăn ít béo', dam: 'Cần nhiều đạm', rau: 'Thích rau', no: 'Ăn cho no', lan_dau: 'Lần đầu ăn món Hàn' };
 const com = (dam, rau = 'carot dualeo boxoi giado kimchi', them = '', sot = 'gochujang', cay = 1, nen = 'com') => pick('com', { nen, dam, rau, them, sot }, cay), mi = (dam, rau = 'carot dualeo bapcai kimchi', them = '', cay = 2, nen = 'mi', sot = 'gochujang') => pick('mi', { nen, dam, rau, them, sot }, cay), cuon = (dam, rau = 'carot dualeo boxoi cucai', them = '', nen = 'com') => pick('kimbap', { nen, dam, rau, them }, 0);
 function pick(mon, chon, cay) { return { mon, chon: Object.fromEntries(Object.entries(chon).map(([k, v]) => [k, v.split(' ').filter(Boolean)])), bo: [], cay }; }
+const mot = (mon, chon, cay = 0) => pick(mon, chon, cay); // món phụ: bước nào không ghi thì để trống
 const m = (ngay, ten, sao, hop, gu, pick, chu, anh) => ({ ngay, ten, sao, hop, gu: gu.split(' '), pick, mon: pick.mon, chu, anh: anh && `assets/img/danh-gia/${anh}.webp`, mau: true });
 export const MAU = [
   m(1, 'Ngọc Anh', 5, 'hop', 'cay no', com('bo', undefined, 'phomai', undefined, 3), 'Cay nồng mà có phô mai kéo lại nên ăn cuốn lắm. Bò xào đậm, trộn đều lên là hết tô lúc nào không hay.', 'com-3'),
@@ -40,6 +41,27 @@ export const MAU = [
   m(19, 'Trường Giang', 3, 'tam', 'no', cuon('thanhcua'), 'Với mình một cuộn chưa no lắm, chắc phải gọi thêm.'),
 ];
 /** Ba phần bán chạy nhất tuần, số mẫu. */
+MAU.push( // gà, canh, nước: chưa có ảnh minh họa nên chỉ có chữ
+  m(1, 'Hải Yến', 5, 'hop', 'cay', mot('gavien', { sot: 'sotcay' }, 2), 'Sốt cay ngọt áo đều, để nguội chút vẫn còn giòn. Hết hộp lúc nào không hay.'),
+  m(4, 'Trọng Nghĩa', 4, 'hop', 'no', mot('gavien', { sot: 'sotphomaiga' }), 'Phô mai béo, gà viên vừa miệng. Ăn một mình hơi ngán, nên chia hai người.'),
+  m(12, 'Lan Chi', 3, 'tam', 'it_beo', mot('gavien', { sot: 'sotbotoi' }), 'Thơm bơ tỏi nhưng nhiều dầu quá so với mình.'),
+  m(2, 'Quang Minh', 5, 'hop', 'no dam', mot('gamieng', { sot: 'sotmatong' }), 'Đùi to, thịt mềm, mật ong ngọt thanh. Ăn cả xương mới đã.'),
+  m(9, 'Bích Ngọc', 3, 'tam', 'nhat', mot('gamieng', { sot: 'sotcay' }, 2), 'Gà ngon nhưng sốt hơi mặn. Lần sau mình lấy loại chiên giòn không sốt.'),
+  m(3, 'Tiến Đạt', 5, 'hop', 'no', mot('galac', { bot: 'botphomai' }), 'Bột phô mai mằn mặn, ăn vặt lúc xem phim là hợp.'),
+  m(10, 'Như Quỳnh', 3, 'tam', 'nhat', mot('galac', { bot: 'bottrungmuoi' }), 'Trứng muối thơm, có điều hơi khô nên phải gọi thêm nước.'),
+  m(2, 'Cô Hạnh', 5, 'hop', 'nhat rau', mot('canhrong', { dam: 'bo' }), 'Nước thanh, rong biển mềm, đậu hũ non ngon. Người lớn tuổi ăn rất hợp.'),
+  m(14, 'Duy Khang', 2, 'khong', 'cay no', mot('canhrong', { dam: 'trungcanh' }), 'Vị nhạt quá với mình. Ai mê cay thì nên chọn canh kim chi.'),
+  m(1, 'Mỹ Duyên', 5, 'hop', 'cay', mot('canhkimchi', { dam: 'bachi', them: 'phomai' }, 3), 'Chua cay đúng kiểu, thêm phô mai vào béo lên hẳn. Trời mưa húp là nhất.'),
+  m(7, 'Anh Tú', 3, 'tam', 'lan_dau', mot('canhkimchi', { dam: 'xucxich' }, 1), 'Lần đầu ăn thấy hơi chua, ăn quen thì chắc sẽ thích.'),
+  m(3, 'Kim Ngân', 5, 'hop', 'it_beo', mot('tra', { dam: 'tradao' }), 'Trà thơm, đào giòn, uống cùng gà chiên đỡ ngấy.'),
+  m(8, 'Văn Thắng', 3, 'tam', 'nhat', mot('tra', { dam: 'trachanhday' }), 'Hơi ngọt so với mình, mong quán có mức ít đường.'),
+  m(2, 'Thảo My', 4, 'hop', 'cay', mot('soda', { dam: 'sodadau' }), 'Mát, sủi bọt nhiều, dịu cay rất nhanh.'),
+  m(11, 'Hữu Phước', 3, 'tam', 'it_beo', mot('soda', { dam: 'sodavietquat' }), 'Màu đẹp, giao tới nơi thì ga bớt đi một chút.'),
+  m(4, 'Yến Nhi', 5, 'hop', 'no', mot('trasua', { dam: 'trasuakhoaimon' }), 'Khoai môn bùi, trân châu dẻo. Một ly là no.'),
+  m(13, 'Minh Hoàng', 3, 'tam', 'it_beo', mot('trasua', { dam: 'trasuacaramel' }), 'Ngon nhưng ngọt và béo, thỉnh thoảng uống thôi.'),
+  m(5, 'Hà My', 5, 'hop', 'lan_dau', mot('nuochan', { dam: 'suachuoi' }), 'Sữa chuối giống loại hộp hay thấy trong phim Hàn, bé nhà mình thích lắm.'),
+  m(16, 'Thành Công', 3, 'tam', 'lan_dau', mot('nuochan', { dam: 'traluamach' }), 'Trà lúa mạch không ngọt nên hơi lạ miệng, uống kèm món cay thì ổn.'),
+);
 export const BAN_CHAY = [
   { ten: 'Cơm trộn bò phô mai', vi: 'Đậm đà, béo nhẹ, cay vừa', ban: 214, pick: com('bo', undefined, 'phomai', undefined, 2) },
   { ten: 'Kimbap cá ngừ mayonnaise', vi: 'Không cay, béo vừa, tiện mang đi', ban: 187, pick: cuon('cangu', undefined, 'mayo') },

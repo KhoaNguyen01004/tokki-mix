@@ -1,5 +1,5 @@
 // Thứ dùng chung cho mọi trang khách: dữ liệu lưu trên máy, tiền, biểu tượng, thông báo.
-import { DI_UNG } from './du-lieu.js';
+import { DI_UNG, QUAN } from './du-lieu.js';
 export const $ = id => document.getElementById(id);
 const vnd = new Intl.NumberFormat('vi-VN'); export const tien = n => `${vnd.format(n)}đ`;
 export const icon = n => `<svg class="i" aria-hidden="true"><use href="assets/icons.svg#${n}"/></svg>`;
@@ -25,4 +25,5 @@ export function hoiDiUng(cu = {}) {
   return new Promise(xong => { h.onclose = () => { if (!h.returnValue) return xong(); const diUng = h.returnValue === 'co' ? ds() : [], cho = $('aiTen').value.trim(), phong = $('aiPhong').value.trim(); if (dau) { may.diUng = diUng; luu(); } xong({ cho, phong, diUng }); }; });
 }
 /** Tên để gọi một dòng trong giỏ khi khách không ghi. */
-export const tenNguoi = (g, i) => g.cho || (may.gio.length > 1 ? `Người ${i + 1}` : '');
+const monChinh = g => !QUAN.mon.find(m => m.id === g.pick.mon)?.nhom; // gà, canh, nước là món gọi thêm, không tính là một người ăn nữa
+export const tenNguoi = g => { const ds = may.gio.filter(monChinh), i = ds.indexOf(g); return g.cho || (ds.length > 1 && i >= 0 ? `Người ${i + 1}` : ''); };
