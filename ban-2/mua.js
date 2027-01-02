@@ -61,23 +61,23 @@ export function muaCua(luc = new Date(), ep, tat = []) {
 export const lanToi = (m, luc = new Date()) => { const s = ngayVN(luc); return cacLan(m, +s.slice(0, 4)).find(l => l.den >= Date.parse(s)) ?? null; };
 
 /* ---------- cài đặt của quản lý (quanly.js, lưu ở cột quan.giao_dien trên máy chủ) ---------- */
-/** che_do: 'tu_dong' theo ngày, 'tat', hoặc mã một mùa để giữ luôn mùa đó. giao_dien: có đổi màu, trang trí, Tokki không. set: có bán set mùa không. */
-export const chuan = c => { const ds = x => (Array.isArray(x) ? x.filter(k => typeof k === 'string') : []), d = c?.che_do; return { che_do: d === 'tat' || MUA.some(m => m.id === d) ? d : 'tu_dong', giao_dien: c?.giao_dien !== false, set: c?.set !== false, tat_mua: ds(c?.tat_mua), tat_set: ds(c?.tat_set) }; };
+/** che_do: 'tu_dong' theo ngày, 'tat', hoặc mã một mùa để giữ luôn mùa đó. giao_dien: có đổi màu, trang trí, Tokki không. hieu_ung: có tuyết, cánh hoa, pháo hoa bay không. set: có bán set mùa không. */
+export const chuan = c => { const ds = x => (Array.isArray(x) ? x.filter(k => typeof k === 'string') : []), d = c?.che_do; return { che_do: d === 'tat' || MUA.some(m => m.id === d) ? d : 'tu_dong', giao_dien: c?.giao_dien !== false, hieu_ung: c?.hieu_ung !== false, set: c?.set !== false, tat_mua: ds(c?.tat_mua), tat_set: ds(c?.tat_set) }; };
 /** Từ cài đặt ra { mua: mùa dùng cho giao diện, suKien: mùa dùng cho set }. */
 export function tinhMua(c, luc = new Date(), ep) {
   c = chuan(c); if (ep) { const m = muaCua(luc, ep); return { mua: m, suKien: m }; } const m = c.che_do === 'tat' ? null : muaCua(luc, c.che_do === 'tu_dong' ? null : c.che_do, c.tat_mua), set = m?.set.filter(s => !c.tat_set.includes(s.id));
   return { mua: c.giao_dien ? m : null, suKien: c.set && set?.length ? { ...m, set } : null };
 }
 /** Mùa đang bật trên trang này. Đọc lúc dùng, đừng chép ra hằng ở đầu file: cài đặt từ máy chủ tới sau. */
-export let mua = null, suKien = null;
+export let mua = null, suKien = null, hieuUngBat = true;
 const KHOA = 'tokki2.giaodien';
 /** Áp cài đặt lên trang và nhớ lại cho lần mở sau khỏi chớp màu. Trả về true nếu mùa vừa đổi. */
 export function apDung(c) {
-  const cu = `${mua?.id}|${suKien?.id}|${suKien?.set.map(s => s.id)}`; ({ mua, suKien } = tinhMua(c, new Date(), new URLSearchParams(location.search).get('mua'))); try { localStorage[KHOA] = JSON.stringify(chuan(c)); } catch { /* chế độ riêng tư */ }
+  const cu = `${mua?.id}|${suKien?.id}|${suKien?.set.map(s => s.id)}`; ({ mua, suKien } = tinhMua(c, new Date(), new URLSearchParams(location.search).get('mua'))); hieuUngBat = chuan(c).hieu_ung; try { localStorage[KHOA] = JSON.stringify(chuan(c)); } catch { /* chế độ riêng tư */ }
   const g = document.documentElement; if (mua) { g.dataset.mua = mua.id; g.style.setProperty('--den', `url(${new URL(`assets/img/mon/mua-${mua.id}-den.webp`, location.href).href})`); } else delete g.dataset.mua;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', mua?.nen ?? '#fff4ec'); return cu !== `${mua?.id}|${suKien?.id}|${suKien?.set.map(s => s.id)}`;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', mua?.nen ?? '#fff4ec'); dispatchEvent(new Event('doi-mua')); return cu !== `${mua?.id}|${suKien?.id}|${suKien?.set.map(s => s.id)}`;
 }
 /** Cài đặt mới có làm mùa trên trang này đổi không; có thì nhớ lại để lần tải sau dùng. */
-export function khac(c) { const ep = new URLSearchParams(location.search).get('mua'), m = tinhMua(c, new Date(), ep), k = x => `${x.mua?.id}|${x.suKien?.set.map(s => s.id)}`, doi = k(m) !== k({ mua, suKien }); if (doi) try { localStorage[KHOA] = JSON.stringify(chuan(c)); } catch { /* chế độ riêng tư */ } return doi; }
+export function khac(c) { const ep = new URLSearchParams(location.search).get('mua'), m = tinhMua(c, new Date(), ep), k = x => `${x.mua?.id}|${x.suKien?.set.map(s => s.id)}`, doi = k(m) !== k({ mua, suKien }) || chuan(c).hieu_ung !== hieuUngBat; if (doi) try { localStorage[KHOA] = JSON.stringify(chuan(c)); } catch { /* chế độ riêng tư */ } return doi; }
 export const daNho = () => { try { return JSON.parse(localStorage[KHOA]); } catch { return null; } };
 if (globalThis.document) apDung(daNho());

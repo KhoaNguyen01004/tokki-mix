@@ -20,7 +20,7 @@ Cơm, mì, xà lách, cà rốt, giá, bắp cải, bắp, nấm, phô mai, rong
 - Tên đường và ranh giới phường toàn TP.HCM: © người đóng góp OpenStreetMap, giấy phép ODbL.
 - Bản đồ: OpenFreeMap, OpenMapTiles, vẽ bằng MapLibre GL JS (BSD-3-Clause, xem `vendor/maplibre-LICENSE.txt`).
 - Đường đi cho xe máy: Valhalla do FOSSGIS vận hành, dự phòng OSRM. Đây là máy chủ công cộng cho nhu cầu nhỏ; kinh doanh thật phải tự dựng hoặc thuê.
-- Đồ trang trí mùa lễ `img/mon/mua-*.webp`: tự dựng bằng Blender, `tools/hoa.py` và `tools/trangtri.py`. Dáng hoa mai theo mô tả loài *Ochna integerrima* (Flora of China, FloraNT).
+- Đồ trang trí mùa lễ `img/mon/mua-*.webp`, gồm cánh hoa và lá rơi: tự dựng bằng Blender, `tools/hoa.py` và `tools/trangtri.py`. Dáng hoa mai theo mô tả loài *Ochna integerrima* (Flora of China, FloraNT).
 - Trang phục mùa lễ của Tokki `3d/ao/*.glb`, `img/mon/mua-*-tokki.webp`, `img/mon/mua-*-xe.webp`: tự dựng bằng Blender, `tools/trangphuc.py`. Áo ngũ thân và khăn đóng (Tết, Trung thu) theo mô tả của [VOV](https://vov.vn/emagazine/ao-dai-ngu-than-nam-774160.vov), [Lao Động](https://laodong.vn/van-hoa/lich-su-ao-dai-nam-viet-nam-mot-thoi-tung-bi-quen-lang-834657.ldo), [Canifa](https://canifa.com/blog/ao-ngu-than): cổ đứng, năm khuy cài về bên phải người mặc, thân suông xẻ tà, quần trắng, khăn nếp chữ Nhân.
 - Ảnh set `img/mon/set-*.webp`: chụp bằng `thu-3d.html`, món trong ảnh đúng như món trong set.
 - `img/xe.webp`: Tokki lái xe máy, tự dựng 3D, chụp bằng `thu-3d.html?chi=xe`.
