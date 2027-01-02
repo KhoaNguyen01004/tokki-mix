@@ -25,6 +25,13 @@ export class Rabbit {
     this.wear('bep'); this.cur.w = 1;
   }
   wear(who) { const [rest, ...props] = SHOW[who]; this.who = who; this.rest = rest; this.own = props; this.props(props); this.feel('normal'); this.play(rest); }
+  /** Mặc đồ theo mùa: giấu mũ bếp và tạp dề, gắn đồ vào đúng khớp, thêm hành động "mua". Đồ cầm tay (c_) chỉ hiện lúc diễn. */
+  mac(gltf) {
+    for (const k of ['hat', 'body']) for (const c of this.n(k).children) if (!Object.values(this.khop ??= Object.fromEntries(['head', 'armL', 'armR', 'hat', 'earL', 'earR'].map(x => [x, this.n(x)]))).includes(c) && c !== this.neck) c.visible = false;
+    const ds = []; gltf.scene.clone(true).traverse(o => { if (/^(ao|c)_/.test(o.name)) ds.push(o); }); this.cam = [];
+    for (const o of ds) { const x = this.n(o.parent.name) ?? this.n(o.name.slice(3)); x.add(o); o.traverse(m => { m.castShadow = false; }); if (o.name[0] === 'c') { o.visible = false; this.cam.push(o); } }
+    for (const c of gltf.animations.filter(a => a.name === 'mua')) { const [a, z] = [c, c.clone()].map(k => { const x = this.mix.clipAction(k); x.w = 0; x.len = c.duration; this.all.push(x); return x; }); a.twin = z; z.twin = a; this.act.mua = a; }
+  }
   props(list = this.own) { for (const p of PROPS) this.n('p_' + p).visible = list.includes(p); }
   /** Đổi tâm trạng; có `secs` thì tự về bình thường. */
   feel(mood, secs = 0) {
@@ -52,6 +59,7 @@ export class Rabbit {
       const top = g.run ? 3.4 : 1.55; this.speed = lerp(this.speed, Math.min(top, .25 + dist * 3) * Math.max(0, Math.cos(d)) ** 2, near(8, dt)); const step = Math.min(dist, this.speed * dt); if (dist > 1e-4) { p.x += dx / dist * step; p.z += dz / dist * step; }
       this.play(g.run ? 'run' : 'walk', false, clamp(this.speed / (g.run ? 2.5 : 1.15), .55, 1.6)); if (dist < .04) { this.goal = null; this.speed = 0; this.play(this.rest); g.done(); }
     } else { let d = this.facing - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d)); this.heading += d * near(8, dt); }
+    if (this.cam) { const dien = this.cur === this.act.mua || this.cur === this.act.mua?.twin; for (const c of this.cam) c.visible = dien; }
     this.turn.rotation.y = this.heading;
     let sum = 0; for (const a of this.all) { if (a === this.cur) a.w += (1 - a.w) * near(10, dt); else if (a.w) { a.w *= 1 - near(10, dt); if (a.w < .005) { a.w = 0; a.stop(); } } sum += a.w; } for (const a of this.all) if (a.w) a.setEffectiveWeight(a.w / sum);
     // Hai tư thế tay cách nhau gần nửa vòng thì phép hòa có thể đổi chiều đột ngột: giới hạn tốc độ xoay (chạy nhanh nhất cũng chỉ ~740 độ/giây).

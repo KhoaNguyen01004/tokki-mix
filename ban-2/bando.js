@@ -1,5 +1,6 @@
 // Bản đồ theo dõi đơn: hỏi đường cho xe máy (Valhalla, tránh cao tốc), vẽ bằng MapLibre, cho xe chạy giả lập đúng theo đường đó.
 // Chỉ gửi ra ngoài điểm của quán và một điểm trên đoạn đường nhận hàng; không gửi vị trí, tên hay số nhà của khách.
+import { mua } from './mua.js';
 import { km } from './logic.js';
 /** Giải chuỗi nén polyline (6 số lẻ của Valhalla) thành [[lng, lat]]. */
 export function giaiNen(s, le = 1e6) { const ra = []; let i = 0, y = 0, x = 0; const so = () => { let b, k = 0, v = 0; do { b = s.charCodeAt(i++) - 63; v |= (b & 31) << k; k += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; }; while (i < s.length) { y += so(); x += so(); ra.push([x / le, y / le]); } return ra; }
@@ -48,7 +49,7 @@ export async function veBanDo(khung, tu, den, tuyen, chu) {
   return {
     map, sanSang,
     /** ds: kết quả choXe của từng xe, xe đầu tiên trước. */
-    xe(ds) { ds.forEach((v, i) => { xe[i] ??= new M.Marker({ element: the('xe', '<img src="assets/img/xe.webp" width="124" height="124" alt="">'), anchor: 'bottom', offset: [0, 8] }).setLngLat(v.toa).addTo(map); xe[i].setLngLat(v.toa); if (Math.abs(v.dong) > 1e-6) xe[i].getElement().classList.toggle('trai', v.dong < 0); }); const v = ds[0]; if (performance.now() - ve > 200 && map.getSource('qua')) { ve = performance.now(); map.getSource('qua').setData(net([...tuyen.toa.slice(0, v.i + 1), v.toa])); } if (bam) map.jumpTo({ center: v.toa, zoom: map.getZoom() + (15.6 - map.getZoom()) * .07 }); },
+    xe(ds) { ds.forEach((v, i) => { xe[i] ??= new M.Marker({ element: the('xe', `<img src="assets/img/${mua ? `mon/mua-${mua.id}-xe` : 'xe'}.webp" width="124" height="124" alt="">`), anchor: 'bottom', offset: [0, 8] }).setLngLat(v.toa).addTo(map); xe[i].setLngLat(v.toa); if (Math.abs(v.dong) > 1e-6) xe[i].getElement().classList.toggle('trai', v.dong < 0); }); const v = ds[0]; if (performance.now() - ve > 200 && map.getSource('qua')) { ve = performance.now(); map.getSource('qua').setData(net([...tuyen.toa.slice(0, v.i + 1), v.toa])); } if (bam) map.jumpTo({ center: v.toa, zoom: map.getZoom() + (15.6 - map.getZoom()) * .07 }); },
     bam(b) { bam = b; if (!b) map.fitBounds(hop, { padding: le, maxZoom: 16, duration: 500 }); }, tat() { map.remove(); },
   };
 }

@@ -15,14 +15,15 @@ let tat; export function toast(chu, nut, lam) {
   const t = $('toast'); if (t.matches(':popover-open')) t.hidePopover(); (document.querySelector('dialog[open]') ?? document.body).append(t); t.innerHTML = `<span>${esc(chu)}</span>`;
   if (nut) { const b = Object.assign(document.createElement('button'), { className: 'link', textContent: nut, onclick: () => { t.hidePopover(); lam(); } }); b.style.cssText = 'color:#ffd9a8;margin-left:12px'; t.append(b); } t.showPopover(); clearTimeout(tat); tat = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 4500);
 }
-/** Hỏi trước mỗi phần ăn: phần này cho ai, người đó dị ứng gì. Trả về { cho, phong, diUng }, hoặc undefined nếu khách đóng mà không trả lời. */
-export function hoiDiUng(cu = {}) {
+/** Hỏi trước mỗi phần ăn: phần này cho ai, người đó dị ứng gì. Trả về { cho, phong, diUng }, hoặc undefined nếu khách đóng mà không trả lời. set: tên set, khi hỏi chung một lần cho cả set. */
+export function hoiDiUng(cu = {}, set) {
+  $('h-di-ung').textContent = set ? `Có ai ăn set ${set} bị dị ứng không?` : 'Người ăn phần này có dị ứng gì không?'; $('pDiUng').textContent = set ? 'Chọn đủ cho mọi người cùng ăn. Cả set sẽ tránh hết các chất này, kể cả dầu mè và sốt mà bếp tự cho vào.' : 'Tokki sẽ khóa các món có chất đó, kể cả dầu mè và sốt mà bếp tự cho vào.'; $('hopDiUng').querySelector('.ai').hidden = !!set;
   const h = $('hopDiUng'), dau = !cu.diUng && !may.gio.length, co = cu.diUng ?? (dau ? may.diUng ?? [] : []); // giỏ trống: thường là phần của chính mình, đánh dấu sẵn lần khai trước để đọc lại
   $('dsDiUng').innerHTML = Object.entries(DI_UNG).map(([k, v]) => `<label><input type="checkbox" value="${k}"${co.includes(k) ? ' checked' : ''}><span>${v}</span></label>`).join('');
   $('aiTen').value = cu.cho ?? ''; $('aiPhong').value = cu.phong ?? ''; $('dsPhong').innerHTML = [...new Set(may.gio.map(g => g.phong).filter(Boolean))].map(p => `<option value="${esc(p)}">`).join(''); $('oPhong').hidden = !may.gio.length && !cu.phong;
   const ds = () => [...$('dsDiUng').querySelectorAll(':checked')].map(i => i.value), xet = () => { $('luuDiUng').disabled = !ds().length; }; $('dsDiUng').onchange = xet; xet(); h.returnValue = '';
   h.querySelector('.ai').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }; h.showModal(); h.scrollTop = 0; $('h-di-ung').focus(); // Enter trong ô tên không được tính là "Không dị ứng"
-  return new Promise(xong => { h.onclose = () => { if (!h.returnValue) return xong(); const diUng = h.returnValue === 'co' ? ds() : [], cho = $('aiTen').value.trim(), phong = $('aiPhong').value.trim(); if (dau) { may.diUng = diUng; luu(); } xong({ cho, phong, diUng }); }; });
+  return new Promise(xong => { h.onclose = () => { if (!h.returnValue) return xong(); const diUng = h.returnValue === 'co' ? ds() : [], cho = $('aiTen').value.trim(), phong = $('aiPhong').value.trim(); if (dau && !set) { may.diUng = diUng; luu(); } xong({ cho, phong, diUng }); }; });
 }
 /** Tên để gọi một dòng trong giỏ khi khách không ghi. */
 export const tenNguoi = (g, i) => g.cho || (may.gio.length > 1 ? `Người ${i + 1}` : '');

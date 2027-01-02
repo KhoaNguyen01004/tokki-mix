@@ -13,9 +13,8 @@
 <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('local').hidden = false })</script>
-<link rel="preload" href="assets/img/xe.webp" as="image">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-<script type="module">import { choiCho } from './cho.js'; const k = document.getElementById('choMo'); if (k) choiCho(k, { chu: 'Tokki đang mở cửa quán…' });</script>
+<script type="module">import { choiCho } from './cho.js'; import { mua } from './mua.js'; const k = document.getElementById('choMo'); if (k) choiCho(k, { chu: mua?.noi.cho ?? 'Tokki đang mở cửa quán…' });</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -31,7 +30,7 @@
 <dialog id="hopDiUng" class="hop" aria-labelledby="h-di-ung">
   <form method="dialog" id="formDiUng">
     <h2 id="h-di-ung" tabindex="-1">Người ăn phần này có dị ứng gì không?</h2>
-    <p class="phu">Tokki sẽ khóa các món có chất đó, kể cả dầu mè và sốt mà bếp tự cho vào.</p>
+    <p class="phu" id="pDiUng">Tokki sẽ khóa các món có chất đó, kể cả dầu mè và sốt mà bếp tự cho vào.</p>
     <div class="ai"><label class="o">Phần này cho ai?<input id="aiTen" maxlength="40" autocomplete="off" placeholder="Tên, để trống cũng được"></label><label class="o" id="oPhong">Phòng ban hoặc nhóm<input id="aiPhong" maxlength="40" autocomplete="off" list="dsPhong" placeholder="Kế toán"><datalist id="dsPhong"></datalist></label></div>
     <div class="chat" id="dsDiUng"></div>
     <p class="nho">Lựa chọn này chỉ lưu trên máy của bạn, và chỉ gửi cho bếp khi bạn đồng ý lúc đặt. Bếp dùng chung dụng cụ nên không bảo đảm sạch tuyệt đối. Nếu dị ứng nặng, hãy gọi quán trước khi đặt.</p>

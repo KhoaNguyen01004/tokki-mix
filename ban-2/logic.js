@@ -14,7 +14,8 @@ export function thanhPhan(quan, pick) {
 }
 export const giaMon = (quan, pick) => thanhPhan(quan, pick).reduce((s, p) => s + p.gia, monOf(quan, pick.mon).gia ?? 0);
 export const vonMon = (quan, pick) => Math.round(thanhPhan(quan, pick).reduce((s, p) => s + (p.n.donvi ? p.n.von * (p.sl ?? 1) : p.n.von * p.g / 1000), 0));
-export const giaTu = mon => (mon.gia ?? 0) + Math.min(...mon.buoc.find(b => b.id === 'dam').chon.map(o => o.gia));
+/** Giá thấp nhất mua được: giá nền cộng lựa chọn rẻ nhất ở mỗi quầy bắt buộc. */
+export const giaTu = mon => mon.buoc.filter(b => b.it).reduce((s, b) => s + Math.min(...b.chon.map(o => o.gia ?? 0)), mon.gia ?? 0);
 
 /** Lỗi khiến phần ăn chưa bán được; mảng rỗng là hợp lệ. */
 export function loi(quan, pick) {
@@ -37,6 +38,12 @@ export const dinh = (n, diUng) => (n?.di ?? Object.keys(DI_UNG)).filter(d => diU
 export const xungDot = (quan, pick, diUng) => thanhPhan(quan, pick).map(p => ({ ...p, dinh: dinh(p.n, diUng) })).filter(p => p.dinh.length);
 /** Phần bếp tự cho mà dính dị ứng thì tự bỏ ra nếu bỏ được. */
 export function tuBo(quan, pick, diUng) { const mon = monOf(quan, pick.mon), them = mon.kem.filter(k => k.bo_duoc && dinh(quan.nguyen_lieu[k.id], diUng).length).map(k => k.id); return { ...pick, bo: [...new Set([...(pick.bo ?? []), ...them])] }; }
+/** Sửa một phần có sẵn (combo, set) cho vừa người ăn: bỏ món hết hoặc dính dị ứng, quầy bắt buộc mà trống thì lấy món đầu tiên còn dùng được. doi: tên những thứ đã bỏ. */
+export function vuaNguoi(quan, pick, diUng) {
+  const mon = monOf(quan, pick.mon), ok = o => banDuoc(quan, o.id) && !dinh(quan.nguyen_lieu[o.id], diUng).length, chon = {}, doi = [];
+  for (const b of mon.buoc) { chon[b.id] = (pick.chon[b.id] ?? []).filter(ma => { const o = b.chon.find(x => maOf(x) === ma); if (o && ok(o)) return true; if (o) doi.push(o.ten ?? quan.nguyen_lieu[o.id].ten); return false; }); if (chon[b.id].length < b.it) { const o = b.chon.find(x => ok(x) && !chon[b.id].includes(maOf(x))); if (o) chon[b.id].push(maOf(o)); } }
+  const moi = tuBo(quan, { ...pick, chon }, diUng); return { pick: moi, doi: [...doi, ...moi.bo.filter(x => !pick.bo?.includes(x)).map(x => quan.nguyen_lieu[x].ten)] };
+}
 /** Món không thể làm cho người dị ứng này: trả về lý do, hoặc null nếu làm được. */
 export function chanMon(quan, mon, diUng) {
   for (const k of mon.kem) { const d = dinh(quan.nguyen_lieu[k.id], diUng); if (!k.bo_duoc && d.length) return { ten: quan.nguyen_lieu[k.id].ten, dinh: d }; }
@@ -55,8 +62,12 @@ export const TOI_DA_PHAN = 100; // một đơn
 export const demPhan = items => items.reduce((s, i) => s + i.sl, 0), soXe = (quan, phan) => Math.ceil(phan / (quan.ship.moiXe ?? 10));
 /** Phí ship theo đường chim bay x hệ số, nhân số xe; null khi quá xa. mot: phí của một xe. */
 export function phiShip(quan, diem, phan = 1) { const s = quan.ship, d = km(quan.vi_tri, diem) * s.heSo, xe = soXe(quan, phan), mot = lam1000(s.dau + Math.max(0, d - s.kmDau) * s.moiKm); return d > s.toiDa ? null : { km: Math.round(d * 10) / 10, phi: mot * xe, mot, xe }; }
+/** Phút làm của một đơn: theo món lâu nhất. ids: mã các món trong đơn. */
+export const phutLam = (quan, ids) => Math.max(0, ...ids.map(id => monOf(quan, id)?.phut ?? 0)) || quan.lam.phut;
 /** Khoảng phút dự kiến: chờ bếp + làm + chạy xe 20 km/giờ, chừa 10 phút dao động. */
-export function duKien(quan, dangCho, soPhan, quangDuong = 0, ban = 0) { const { phut, song_song } = quan.lam, t = Math.ceil((dangCho + soPhan) / song_song) * phut + quangDuong / 20 * 60 + ban, a = Math.max(10, Math.round(t / 5) * 5); return [a, a + 10]; }
+export function duKien(quan, dangCho, soPhan, quangDuong = 0, ban = 0, phut = quan.lam.phut) { const { song_song } = quan.lam, t = Math.ceil((dangCho + soPhan) / song_song) * phut + quangDuong / 20 * 60 + ban, a = Math.max(10, Math.round(t / 5) * 5); return [a, a + 10]; }
+/** Quán có đang mở cửa không, theo giờ Việt Nam. */
+export const dangMo = (quan, luc = new Date()) => { if (!quan.gio) return true; const g = luc.toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }); return g >= quan.gio[0] && g < quan.gio[1]; };
 
 /* ---------- đơn ---------- */
 export const TRANG_THAI = { cho_tra: 'Chờ thanh toán', da_tra: 'Đã trả, chờ bếp nhận', dang_lam: 'Bếp đang làm', xong: 'Đã đóng gói', dang_giao: 'Đang giao', hoan_tat: 'Hoàn tất', da_huy: 'Đã hủy' };

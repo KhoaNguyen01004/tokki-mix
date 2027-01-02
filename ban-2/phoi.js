@@ -2,10 +2,12 @@
 import { CAY } from './du-lieu.js';
 import * as L from './logic.js';
 import { choiCho } from './cho.js';
+import { mua } from './mua.js';
 import { $, tien, icon, esc, tenChat, may, luu, toast, hoiDiUng } from './chung.js';
 
 let ai = { cho: '', phong: '', diUng: [] }; // phần đang phối là của ai
 let quan, mon, pick, i, sl, sua, canh, hen, cham = 0, xacNhan = false;
+const nhat = ds => ds[Math.random() * ds.length | 0], xem = () => `${mua ? mua.noi.xong + ' ' : ''}Xem kỹ thành phần rồi cho vào giỏ nha.`; let luotMua = 0;
 const cuoi = () => i === mon.buoc.length, buoc = () => mon.buoc[i], n = id => quan.nguyen_lieu[id], optOf = ma => mon.buoc.flatMap(b => b.chon).find(o => L.maOf(o) === ma), tenOf = o => o.ten ?? n(o.id).ten, ha = t => t[0].toLowerCase() + t.slice(1); // chỉ hạ chữ đầu, giữ tên riêng như Đà Lạt
 const khoaVi = o => { const d = L.dinh(n(o.id), ai.diUng); return !L.banDuoc(quan, o.id) ? { het: true, chu: 'Vừa hết' } : d.length ? { chu: `Có ${tenChat(d)}` } : null; };
 
@@ -17,30 +19,31 @@ export async function moPhoi(q, id, { dau, goiY, tam } = {}) {
     <div class="bang"><ol class="buoc" id="buoc"></ol><div class="cuon" id="cuon"></div><div class="chan" id="chan"></div></div></section>`;
   const tra = dau?.diUng ? { cho: dau.cho ?? '', phong: dau.phong ?? '', diUng: dau.diUng } : await hoiDiUng(dau ?? {}); if (!tra) { location.hash = may.gio.length ? '#/gio' : '#/'; return () => {}; } ai = tra; // phần mới thì lần nào cũng hỏi
   const chan = L.chanMon(quan, mon, ai.diUng); if (chan) { toast(`${mon.ten} luôn có ${tenChat(chan.dinh)} (${chan.ten.toLowerCase()}), không bỏ ra được. Bạn chọn món khác nha.`); location.hash = may.gio.length ? '#/gio' : '#/'; return () => {}; }
-  if (goiY) { for (const b of mon.buoc) pick.chon[b.id] = mon.goi_y[b.id].filter(ma => !khoaVi(optOf(ma))); if (!pick.chon.dam.length) { const o = mon.buoc.find(b => b.id === 'dam').chon.find(x => !khoaVi(x)); if (o) pick.chon.dam = [L.maOf(o)]; } if (!pick.chon.nen.length) { const o = mon.buoc[0].chon.find(x => !khoaVi(x)); if (o) pick.chon.nen = [L.maOf(o)]; } }
+  if (goiY) pick = L.vuaNguoi(quan, { ...pick, chon: structuredClone(mon.goi_y) }, ai.diUng).pick;
   locDiUng(); if (goiY || dau) { const e = L.loi(quan, pick)[0], j = e ? mon.buoc.findIndex(b => b.id === e.buoc) : -1; i = j < 0 ? mon.buoc.length : j; }
   $('dong').onclick = () => { location.hash = sua ? '#/gio' : '#/'; }; $('nhanh').onclick = () => { may.nhanh = !may.nhanh; luu(); $('nhanh').setAttribute('aria-pressed', may.nhanh); S?.setCalm(yen()); };
   $('buoc').onclick = e => { const b = e.target.closest('button'); if (b) toi(+b.dataset.i); }; $('cuon').onclick = bam; $('cuon').onchange = doi; $('chan').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k === 'lui') toi(i - 1); if (k === 'toi') toi(i + 1); if (k === 'xong') choVaoGio(); };
-  ve(); noi(cuoi() ? 'Xem kỹ thành phần rồi cho vào giỏ nha.' : buoc().hoi); mo3D(); const nhip = setInterval(moiMon, 1000), wake = () => { cham = Date.now(); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); wake();
+  ve(); noi(cuoi() ? xem() : mua?.noi.chao ?? buoc().hoi); mo3D(); const nhip = setInterval(moiMon, 1000), wake = () => { cham = Date.now(); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); wake();
   return () => { clearInterval(nhip); clearTimeout(hen); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); canh?.tat(); canh = null; phien++; };
 }
 
 /* ---------- 3D: tải sau, không có cũng đặt được ---------- */
 let S, phien = 0; const giam = matchMedia('(prefers-reduced-motion: reduce)'), yen = () => may.nhanh || giam.matches;
 async function mo3D() {
-  const p = ++phien, choi = choiCho($('san'), { chu: 'Tokki đang mở quầy…' }); try {
+  const p = ++phien, choi = choiCho($('san'), { chu: mua?.noi.cho ?? 'Tokki đang mở quầy…' }); try {
     S ??= await import('./scene.js'); S.setCalm(yen()); const c = await S.Quay.mo($('cv'), quan, mon); if (p !== phien) { choi.tat(); return c.tat(); } canh = c; choi.xong(); if (location.hostname === 'localhost') window.canh = c;
-    $('cv').addEventListener('click', e => { const h = c.cham(e.clientX, e.clientY); if (h?.tokki) { c.phan('choc'); noi(['Hí hí, nhột quá!', 'Tokki đang phụ bếp nè!', 'Chọn tiếp đi bạn ơi!'][Math.random() * 3 | 0]); } else if (h?.ma && !cuoi()) chon(h.ma); }); if (i) await c.toi(Math.min(i, mon.buoc.length - 1)); c.nong(pick.cay); dong(); if (cuoi()) c.khoe();
+    $('cv').addEventListener('click', e => { const h = c.cham(e.clientX, e.clientY); if (h?.tokki) { c.phan(mua ? 'mua' : 'choc'); noi(nhat(mua?.noi.choc ?? ['Hí hí, nhột quá!', 'Tokki đang phụ bếp nè!', 'Chọn tiếp đi bạn ơi!'])); } else if (h?.ma && !cuoi()) chon(h.ma); }); if (i) await c.toi(Math.min(i, mon.buoc.length - 1)); c.nong(pick.cay); dong(); if (cuoi()) c.khoe();
   } catch (e) { console.error(e); choi.tat(); if (p === phien) { $('cv').remove(); $('san').insertAdjacentHTML('beforeend', `<img class="anh" src="assets/img/mon/mon-${mon.id}.webp" width="900" height="760" alt="">`); } }
 }
 function dong(moi) { if (!canh) return; const ds = L.thanhPhan(quan, pick).filter(p => p.n.look && (p.buoc !== 'kem' || i >= mon.buoc.length - 1)).map(p => ({ ma: p.ma, id: p.id, look: p.n.look, buoc: p.buoc, nua: p.ma === 'nuacom' })); canh.dong(ds, moi && i < mon.buoc.length); canh.khoa(new Set(mon.buoc.flatMap(b => b.chon).filter(khoaVi).map(L.maOf))); }
 
 /* ---------- Tokki nói và mời ---------- */
-function noi(chu, nut, lam) { const h = $('noi'); if (!h) return; h.firstElementChild.textContent = chu; const b = h.lastElementChild; b.hidden = !nut; if (nut) { b.textContent = nut; b.onclick = lam; } canh?.noi(Math.min(2.6, chu.length * .045)); clearTimeout(hen); h.classList.remove('an'); hen = setTimeout(() => $('noi')?.classList.add('an'), nut ? 9000 : 3600); }
+function noi(chu, nut, lam) { const h = $('noi'); if (!h) return; h.firstElementChild.textContent = chu; const b = h.lastElementChild; b.hidden = !nut; if (nut) { b.textContent = nut; b.onclick = lam; } canh?.noi(Math.min(2.6, chu.length * .045)); clearTimeout(hen); h.classList.remove('an'); hen = setTimeout(() => $('noi')?.classList.add('an'), nut ? 9000 : Math.max(3600, chu.length * 80)); }
 /** Khách đứng yên 8 giây: mời một món hợp, còn hàng, không dính dị ứng. */
 function moiMon() {
   if (cuoi() || Date.now() - cham < 8000 || document.hidden || document.querySelector('dialog[open]')) return; cham = Date.now() + 6000; const b = buoc(), co = pick.chon[b.id]; if (co.length >= b.nhieu) return noi(`Xong quầy ${b.ten.toLowerCase()} rồi, đi tiếp nha?`, 'Đi tiếp', () => toi(i + 1));
   const con = b.chon.filter(o => !co.includes(L.maOf(o)) && !khoaVi(o)), uu = con.filter(o => mon.goi_y[b.id].includes(L.maOf(o))), o = (uu.length ? uu : con)[Math.random() * (uu.length || con.length) | 0]; if (!o) return;
+  if (mua && canh && ++luotMua % 2) { canh.phan('mua'); return noi(nhat(mua.noi.choc)); } // mùa lễ: xen kẽ diễn trò và mời món
   canh?.phan('moi'); noi(n(o.id).moi ?? `${tenOf(o)} hợp với món này lắm nha.`, `Lấy ${ha(tenOf(o))}`, () => chon(L.maOf(o)));
 }
 
@@ -50,7 +53,7 @@ function chon(ma) {
   if (k && !co.includes(ma)) { canh?.phan('khong'); return noi(k.het ? `${tenOf(o)} vừa hết rồi, bạn chọn món khác nha.` : `${tenOf(o)} có chất bạn dị ứng (${k.chu.slice(3)}), Tokki khóa lại rồi.`); }
   if (co.includes(ma)) { pick.chon[b.id] = co.filter(x => x !== ma); noi(`Để Tokki lấy ${ha(tenOf(o))} ra nha.`); dong(true); return ve(true); }
   if (b.nhieu > 1 && co.length >= b.nhieu) { canh?.phan('khong'); return noi(`Đủ ${b.nhieu} loại rồi. Bỏ bớt một loại để đổi nha.`); }
-  pick.chon[b.id] = b.nhieu === 1 ? [ma] : [...co, ma]; navigator.vibrate?.(8); noi(b.nhieu > 1 && co.length + 1 < b.nhieu ? `Thêm ${ha(tenOf(o))}! Còn chọn được ${b.nhieu - co.length - 1} loại nữa.` : `${tenOf(o)}, có liền!`); dong(true); ve(true);
+  pick.chon[b.id] = b.nhieu === 1 ? [ma] : [...co, ma]; navigator.vibrate?.(8); noi(mua && Math.random() < .35 ? nhat(mua.noi.khen) : b.nhieu >= b.chon.length && b.nhieu > 1 ? `Thêm ${ha(tenOf(o))}! Thích thì lấy thêm nha.` : b.nhieu > 1 && co.length + 1 < b.nhieu ? `Thêm ${ha(tenOf(o))}! Còn chọn được ${b.nhieu - co.length - 1} loại nữa.` : `${tenOf(o)}, có liền!`); dong(true); ve(true);
 }
 function bam(e) {
   const t = e.target.closest('button'); if (!t) return; if (t.dataset.ma) return chon(t.dataset.ma); if (t.id === 'doiDiUng') return hoiDiUng(ai).then(tra => { if (!tra) return; ai = tra; xacNhan = false; const bo = locDiUng(); if (L.chanMon(quan, mon, ai.diUng)) { toast(`${mon.ten} không làm được cho lựa chọn dị ứng này.`); location.hash = '#/'; return; } if (bo.length) noi(`Tokki đã bỏ ${bo.map(ha).join(', ')} vì có chất bạn dị ứng.`); dong(); ve(); });
@@ -62,7 +65,7 @@ function doi(e) { if (e.target.name === 'cay') { pick.cay = +e.target.value; can
 function locDiUng() { const bo = []; for (const b of mon.buoc) pick.chon[b.id] = pick.chon[b.id].filter(ma => { const o = optOf(ma), d = L.dinh(n(o.id), ai.diUng).length; if (d) bo.push(tenOf(o)); return !d; }); const cu = pick.bo; pick = L.tuBo(quan, pick, ai.diUng); return [...bo, ...pick.bo.filter(x => !cu.includes(x)).map(x => n(x).ten)]; }
 function toi(k) {
   if (k < 0 || k > mon.buoc.length || k === i) return; if (k > i) { const e = L.loi(quan, pick).find(x => x.buoc && mon.buoc.findIndex(b => b.id === x.buoc) < k); if (e) { const j = mon.buoc.findIndex(b => b.id === e.buoc); if (j !== i) i = j; canh?.phan('khong'); canh?.toi(j); ve(); return noi(e.chu); } }
-  i = k; ve(); $('cuon').scrollTop = 0; if (cuoi()) { dong(); canh?.khoe(); noi('Xem kỹ thành phần rồi cho vào giỏ nha.'); } else { canh?.toi(i).then(() => dong()); noi(buoc().hoi); } $('cuon').querySelector('h1')?.focus({ preventScroll: true });
+  i = k; ve(); $('cuon').scrollTop = 0; if (cuoi()) { dong(); canh?.khoe(); noi(xem()); } else { canh?.toi(i).then(() => dong()); noi(buoc().hoi); } $('cuon').querySelector('h1')?.focus({ preventScroll: true });
 }
 
 /* ---------- vẽ ---------- */
@@ -74,7 +77,7 @@ function ve(giu) {
 const nutDiUng = () => `<button class="mini di-ung-btn" id="doiDiUng">${icon('shield-check')}<span>${ai.cho ? `${esc(ai.cho)}: ` : ''}${ai.diUng.length ? `${ai.cho ? 'tránh' : 'Tránh'} ${tenChat(ai.diUng)}` : ai.cho ? 'không dị ứng' : 'Không dị ứng'}</span></button>`;
 function quay() {
   const b = buoc(), co = pick.chon[b.id]; return `<div class="dau-buoc"><h1 tabindex="-1">${b.hoi}</h1>${nutDiUng()}</div><div class="chon" role="group" aria-label="${b.ten}">${b.chon.map(o => { const ma = L.maOf(o), k = khoaVi(o), x = n(o.id); return `<button class="the" data-ma="${ma}" aria-pressed="${co.includes(ma)}"${k ? ' aria-disabled="true"' : ''}><img src="assets/img/mon/${o.id}.webp" width="260" height="200" alt=""><b>${tenOf(o)}</b>${k ? `<small class="khoa">${k.chu}</small>` : `<small>${o.gia ? '+' + tien(o.gia) : `${o.g}g`}</small>`}</button>`; }).join('')}</div>
-    ${b.id === 'dam' && mon.gia ? `<p class="nho" style="margin-top:12px">${mon.vat === 'cuon' ? `Giá một cuộn ${tien(mon.gia)}, đã gồm cơm, rong biển, rau và trứng.` : `Giá tô ${tien(mon.gia)}, đã gồm nền, rau, trứng và sốt.`} Mỗi món chính cộng thêm như trên.</p>` : ''}${b.cay ? `<fieldset class="cay"><legend>Độ cay</legend><div class="doan">${CAY.map((t, k) => `<label><input type="radio" name="cay" value="${k}"${k === pick.cay ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>` : ''}${co.some(ma => n(optOf(ma).id).moi) && b.nhieu === 1 ? `<p class="nho" style="margin-top:12px">${n(optOf(co[0]).id).moi}</p>` : ''}`;
+    ${b.id === 'dam' && mon.gia ? `<p class="nho" style="margin-top:12px">${mon.vat === 'cuon' ? `Giá cuộn ${tien(mon.gia)} gồm lá rong biển. Cơm, trứng, rau và topping tính riêng.` : `Giá tô ${tien(mon.gia)}, đã gồm nền, rau, trứng và sốt.`} Mỗi món chính cộng thêm như trên.</p>` : ''}${b.cay ? `<fieldset class="cay"><legend>Độ cay</legend><div class="doan">${CAY.map((t, k) => `<label><input type="radio" name="cay" value="${k}"${k === pick.cay ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>` : ''}${co.some(ma => n(optOf(ma).id).moi) && b.nhieu === 1 ? `<p class="nho" style="margin-top:12px">${n(optOf(co[0]).id).moi}</p>` : ''}`;
 }
 function xemLai() {
   const tp = L.thanhPhan(quan, pick), dd = L.dinhDuong(quan, pick), chat = L.chatTrong(quan, pick), dong1 = p => { const bo = p.bo; return `<li class="${bo ? 'da-bo' : ''}"><div><b>${p.ten}</b>${!bo && p.n.di?.length ? `<small>Có ${tenChat(p.n.di)}</small>` : ''}${bo && L.dinh(p.n, ai.diUng).length ? `<small>Đã bỏ vì có ${tenChat(L.dinh(p.n, ai.diUng))}</small>` : ''}</div>${p.g && !bo ? `<span class="g so">${p.g}g</span>` : ''}${p.bo_duoc ? `<button class="mini" data-bo="${p.id}" aria-label="${bo ? 'Lấy lại' : 'Bỏ'} ${ha(p.ten)}">${bo ? 'Lấy lại' : 'Bỏ ra'}</button>` : ''}</li>`; };

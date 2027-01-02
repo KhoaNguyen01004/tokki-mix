@@ -1,6 +1,6 @@
 // Đánh giá và số bán MẪU cho bài trình diễn, tự viết, không phải khách thật. Mọi chỗ hiện ra đều có nhãn "Mẫu".
 export const GU = { cay: 'Mê cay', nhat: 'Ăn nhạt', it_beo: 'Ăn ít béo', dam: 'Cần nhiều đạm', rau: 'Thích rau', no: 'Ăn cho no', lan_dau: 'Lần đầu ăn món Hàn' };
-const com = (dam, rau = 'carot dualeo boxoi giado kimchi', them = '', sot = 'gochujang', cay = 1, nen = 'com') => pick('com', { nen, dam, rau, them, sot }, cay), mi = (dam, rau = 'carot dualeo bapcai kimchi', them = '', cay = 2, nen = 'mi', sot = 'gochujang') => pick('mi', { nen, dam, rau, them, sot }, cay), cuon = (dam, rau = 'carot dualeo boxoi cucai', them = '', nen = 'com') => pick('kimbap', { nen, dam, rau, them }, 0);
+const com = (dam, rau = 'carot dualeo boxoi giado kimchi', them = '', sot = 'gochujang', cay = 1, nen = 'com') => pick('com', { nen, dam, rau, them, sot }, cay), mi = (dam, rau = 'carot dualeo bapcai kimchi', them = '', cay = 2, nen = 'mi', sot = 'gochujang') => pick('mi', { nen, dam, rau, them, sot }, cay), cuon = (dam, rau = 'trungcuon carot dualeo boxoi cucai', them = '', nen = 'com') => pick('kimbap', { nen, dam, rau, them }, 0);
 function pick(mon, chon, cay) { return { mon, chon: Object.fromEntries(Object.entries(chon).map(([k, v]) => [k, v.split(' ').filter(Boolean)])), bo: [], cay }; }
 const m = (ngay, ten, sao, hop, gu, pick, chu, anh) => ({ ngay, ten, sao, hop, gu: gu.split(' '), pick, mon: pick.mon, chu, anh: anh && `assets/img/danh-gia/${anh}.webp`, mau: true });
 export const MAU = [
@@ -26,7 +26,7 @@ export const MAU = [
   m(10, 'Yến Nhi', 4, 'hop', 'no', mi('heo', undefined, 'xucxich thanhcua'), 'Nhiều topping, chia hai người ăn vẫn đủ.'),
   m(12, 'Hoàng Phúc', 2, 'khong', 'it_beo', mi('bo', undefined, 'phomai xucxich'), 'Hơi dầu so với gu mình. Lần sau mình chọn mì lạnh với tôm.'),
   m(14, 'Diễm My', 5, 'hop', 'cay', mi('tom', undefined, 'rongbien', 3), 'Rong biển vụn rắc lên thơm, hợp với vị cay.'),
-  m(17, 'Công Vinh', 4, 'hop', 'lan_dau no', mi('ga'), 'Combo gợi ý vừa miệng, giá hơi cao nhưng phần lớn.'),
+  m(17, 'Công Vinh', 4, 'hop', 'lan_dau no', mi('ga'), 'Combo gợi ý vừa miệng, phần lớn, ăn no lâu.'),
 
   m(1, 'Kim Ngân', 5, 'hop', 'no', cuon('bo'), 'Cuộn chắc tay, cắt đều, mở hộp ra không bị bung. Củ cải vàng giòn giòn.', 'kimbap-2'),
   m(2, 'Trọng Nhân', 5, 'hop', 'dam', cuon('cangu', undefined, 'mayo'), 'Cá ngừ trộn mayonnaise béo vừa. Mang lên văn phòng ăn rất tiện.', 'kimbap-1'),

@@ -3,6 +3,8 @@ import * as T from './vendor/three.js';
 import * as K from './vatlieu.js';
 import { maOf } from './logic.js';
 import { Rabbit, Sparks } from './tokki.js';
+import { mua } from './mua.js';
+const TT = mua && await import('./trangtri.js'); // ngày thường thì không tải đồ trang trí
 
 const V = (x, y, z) => new T.Vector3(x, y, z), { clamp, lerp } = T.MathUtils, any = a => a[Math.random() * a.length | 0];
 const ease = { out: t => 1 - (1 - t) ** 3, inOut: t => t * t * (3 - 2 * t), back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2 };
@@ -10,8 +12,12 @@ let calm = false; const views = new Set(); // calm: máy bật giảm chuyển �
 export function setCalm(v) { calm = v; views.forEach(w => w.wake()); }
 const PHONE = matchMedia('(max-width: 899px)').matches;
 
-const loader = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), kho = {}; let tokki;
-export const loadTokki = () => (tokki ??= loader.loadAsync('assets/3d/tokki.glb').then(g => { const plain = new Map(); g.scene.traverse(o => { if (o.isMesh) { if (!plain.has(o.material)) plain.set(o.material, new T.MeshStandardMaterial({ vertexColors: true, roughness: o.material.roughness, metalness: 0 })); o.material = plain.get(o.material); } }); return g; }));
+const loader = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder), kho = {}, aos = {}; let tokki;
+/** Bỏ vật liệu nặng, chỉ giữ màu ở đỉnh. */
+const nhe = g => { const plain = new Map(); g.scene.traverse(o => { if (o.isMesh) { if (!plain.has(o.material)) plain.set(o.material, new T.MeshStandardMaterial({ vertexColors: true, roughness: o.material.roughness, metalness: 0 })); o.material = plain.get(o.material); } }); return g; };
+export const loadTokki = () => (tokki ??= loader.loadAsync('assets/3d/tokki.glb').then(nhe));
+/** Trang phục theo mùa; không tải được thì Tokki mặc đồ bếp như thường. */
+export const loadAo = (ma = mua?.id) => (ma ? (aos[ma] ??= loader.loadAsync(`assets/3d/ao/${ma}.glb`).then(nhe).catch(() => null)) : null);
 /** Tải một miếng nguyên liệu, đưa về tâm, cạnh dài nhất bằng 1, đáy nằm ở y = 0. Mỗi mẫu chỉ tải một lần. */
 export const mau = id => (kho[id] ??= loader.loadAsync(`assets/3d/mon/${id}.glb`).then(({ scene: g }) => { const b = new T.Box3().setFromObject(g), s = b.getSize(V(0, 0, 0)), c = b.getCenter(V(0, 0, 0)), k = 1 / Math.max(s.x, s.y, s.z), w = new T.Group(); g.position.set(-c.x * k, -b.min.y * k, -c.z * k); g.scale.setScalar(k); w.add(g); w.userData.d = [s.x * k, s.y * k, s.z * k]; return w; }));
 export const taiMau = async looks => { const ids = [...new Set(looks.map(l => l?.m).filter(Boolean))], g = await Promise.all(ids.map(mau)); return Object.fromEntries(ids.map((id, i) => [id, g[i]])); };
@@ -84,6 +90,8 @@ class View {
 
 
 /* ---------- quán ---------- */
+/** Màu tường và mái hiên: ngày lễ lấy theo màu của trang (style.css). */
+const mauTrang = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), MAU = mua ? { gach: ['--kem', '--vien', '--giay'].map(mauTrang), soc: ['--sua', '--do'].map(mauTrang) } : { gach: ['#fbe3dc', '#f7d3ca', '#fdeae3'], soc: ['#fff6ec', '#b3202e'] };
 // Từ gần tới xa: tủ kính, hai hàng khay, mặt bàn có tô, Tokki, tường quán. Đơn vị: tô rộng khoảng 4,7.
 const COT = 1.84, SO_COT = 4, D = COT * SO_COT + .3, HANG = [3.12, 4.72], SAU = -3.5, SAN = -.72, CAO = 2.7, CO = .95; // CO: cỡ tô
 const ve = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; t.anisotropy = 4; return t; };
@@ -103,8 +111,8 @@ class Khoi {
 
 export class Quay extends View {
   static async mo(canvas, quan, mon) {
-    const looks = [...mon.buoc.flatMap(b => b.chon), ...mon.kem].map(o => quan.nguyen_lieu[o.id].look).filter(Boolean), [g, lib] = await Promise.all([loadTokki(), taiMau(looks), document.fonts?.ready]);
-    const v = new Quay(canvas); Object.assign(v, { quan, mon, lib, i: 0, mieng: new Map(), khay: new Map(), quay: [], muon: [], lan: 0 }); v.cuon = mon.vat === 'cuon'; v.co = v.cuon ? 1.14 : CO; v.lanCuon = 0; v.dung(); v.tokki = new Rabbit(g, { tilt: -.2 }); v.tokki.o.scale.setScalar(1.06); v.tokki.o.position.set(5, SAN, SAU); v.scene.add(v.tokki.o); v.sparks = new Sparks(v.scene); v.khoi = new Khoi(v.scene); v.ray = new T.Raycaster();
+    const looks = [...mon.buoc.flatMap(b => b.chon), ...mon.kem].map(o => quan.nguyen_lieu[o.id].look).filter(Boolean), [g, lib, ao] = await Promise.all([loadTokki(), taiMau(looks), loadAo(), document.fonts?.ready]);
+    const v = new Quay(canvas); Object.assign(v, { quan, mon, lib, i: 0, mieng: new Map(), khay: new Map(), quay: [], muon: [], lan: 0 }); v.cuon = mon.vat === 'cuon'; v.co = v.cuon ? 1.14 : CO; v.lanCuon = 0; v.dung(); v.tokki = new Rabbit(g, { tilt: -.2 }); if (ao) v.tokki.mac(ao); v.tokki.o.scale.setScalar(1.06); v.tokki.o.position.set(5, SAN, SAU); v.scene.add(v.tokki.o); v.sparks = new Sparks(v.scene); if (mua) new T.TextureLoader().loadAsync(`assets/img/mon/mua-${mua.id}-hoa.webp`).then(t => { t.colorSpace = 'srgb'; v.sparks.map.mua = t; }).catch(() => {}); v.khoi = new Khoi(v.scene); v.ray = new T.Raycaster();
     v.chua = [innerWidth < 900 ? 30 : 34, innerWidth < 900 && innerHeight > 460 ? 20 : 0]; v.reframe = () => { v.shot = v.goc(v.xong); }; v.resize(); v.vao(); return v;
   }
   them(geo, mat, x, y, z, bong, cha = this.scene) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = !!bong; cha.add(m); return m; }
@@ -119,16 +127,22 @@ export class Quay extends View {
     const sang = kinh.clone(); sang.material = new T.MeshBasicMaterial({ map: vet, transparent: true, opacity: .8, depthWrite: false, toneMapped: false }); sang.renderOrder = 7; this.scene.add(sang); const yt = -.07 + Math.cos(nghieng) * cao, zt = zk + Math.sin(nghieng) * cao; this.them(new T.CylinderGeometry(.075, .075, dai, 12), inox, x0, yt, zt, true).rotation.z = Math.PI / 2;
     for (let i = -1; i <= n; i++) { const x = i * D + D / 2, t = this.them(H(.1, cao, .1), inox, x, -.07 + Math.cos(nghieng) * cao / 2, zk + Math.sin(nghieng) * cao / 2); t.rotation.x = nghieng; }
     // tường gạch, kệ gỗ, mái hiên sọc và đèn thả
-    const t = gach(['#fbe3dc', '#f7d3ca', '#fdeae3']); t.repeat.set(dai / 5, 2.4); this.them(new T.PlaneGeometry(dai, 12), new T.MeshStandardMaterial({ map: t, roughness: .55 }), x0, 2, -7.4).receiveShadow = false; const ke = new T.MeshStandardMaterial({ color: '#8a5530', roughness: .6 }), soc = lap(ve(128, 32, (g, w, h) => { g.fillStyle = '#fff6ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b3202e'; g.fillRect(0, 0, w / 2, h); })); soc.repeat.set(dai / 1.5, 1);
+    const t = gach(MAU.gach); t.repeat.set(dai / 5, 2.4); this.them(new T.PlaneGeometry(dai, 12), new T.MeshStandardMaterial({ map: t, roughness: .55 }), x0, 2, -7.4).receiveShadow = false; const ke = new T.MeshStandardMaterial({ color: '#8a5530', roughness: .6 }), soc = lap(ve(128, 32, (g, w, h) => { g.fillStyle = MAU.soc[0]; g.fillRect(0, 0, w, h); g.fillStyle = MAU.soc[1]; g.fillRect(0, 0, w / 2, h); })); soc.repeat.set(dai / 1.5, 1);
     this.them(H(dai, .14, .9), ke, x0, 1.55, -6.9, true); const hien = this.them(new T.PlaneGeometry(dai, 1.7), new T.MeshStandardMaterial({ map: soc, roughness: .8, side: T.DoubleSide }), x0, 4.85, -5.7); hien.rotation.x = -.7;
     const to = new T.LatheGeometry([[0, 0], [.2, 0], [.42, .22], [.46, .34], [.4, .3], [0, .06]].map(p => new T.Vector2(...p)), 22), lo = new T.CylinderGeometry(.24, .24, .62, 16), nap = new T.CylinderGeometry(.2, .2, .1, 16), mau = c => (this['m' + c] ??= new T.MeshPhysicalMaterial({ color: c, roughness: .35, clearcoat: .6 })), r = K.rng(9);
     for (let i = -1; i <= n; i++) for (let k = 0; k < 7; k++) { const x = i * D + (k - 3) * 1.02 + .25; if (i >= 0 && i < n && k > 3 && k < 7) continue; if (k % 3 === 0) for (let j = 0; j < 3; j++) this.them(to, mau(j % 2 ? '#fff3e4' : '#262220'), x, 1.63 + j * .15, -6.85); else { this.them(lo, mau(['#a3200f', '#d98e1f', '#5d7d2c', '#efe2c8', '#6b2f16'][r() * 5 | 0]), x, 1.94, -6.85); this.them(nap, mau('#262220'), x, 2.3, -6.85); } }
     for (let i = 0; i < n; i++) { // bảng tên quầy trên kệ, hai đèn thả mỗi quầy
       const b = this.mon.buoc[i], tex = ve(640, 200, (g, w, h) => { g.fillStyle = '#5a1219'; g.beginPath(); g.roundRect(0, 0, w, h, 40); g.fill(); g.strokeStyle = '#f3c886'; g.lineWidth = 9; g.beginPath(); g.roundRect(16, 16, w - 32, h - 32, 28); g.stroke(); g.fillStyle = '#fff3e4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 92px Grandstander, sans-serif'; g.fillText(b.ten, w / 2, h / 2 + 8, w - 90); }); this.them(new T.PlaneGeometry(2.9, .91), new T.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }), i * D + 2.35, 2.15, -6.5);
-      for (const dx of [-2.6, 2.6]) { this.them(new T.CylinderGeometry(.02, .02, 2.4, 6), mau('#262220'), i * D + dx, 5.1, -4.6); this.them(new T.SphereGeometry(.42, 20, 10, 0, 6.2832, 0, 1.5708), new T.MeshStandardMaterial({ color: '#b3202e', roughness: .4, side: T.DoubleSide }), i * D + dx, 3.75, -4.6); this.them(new T.SphereGeometry(.17, 14, 10), new T.MeshBasicMaterial({ color: '#ffe9b8' }), i * D + dx, 3.75, -4.6); }
+      if (!mua) for (const dx of [-2.6, 2.6]) { this.them(new T.CylinderGeometry(.02, .02, 2.4, 6), mau('#262220'), i * D + dx, 5.1, -4.6); this.them(new T.SphereGeometry(.42, 20, 10, 0, 6.2832, 0, 1.5708), new T.MeshStandardMaterial({ color: '#b3202e', roughness: .4, side: T.DoubleSide }), i * D + dx, 3.75, -4.6); this.them(new T.SphereGeometry(.17, 14, 10), new T.MeshBasicMaterial({ color: '#ffe9b8' }), i * D + dx, 3.75, -4.6); }
     }
+    if (mua) this.trangTri(n);
     // muôi inox Tokki dùng để múc
     this.muoi = new T.Group(); this.them(new T.LatheGeometry([[0, 0], [.34, .05], [.6, .3], [.66, .5], [.61, .5], [.54, .32], [.3, .1], [0, .06]].map(p => new T.Vector2(...p)), 26), new T.MeshStandardMaterial({ color: '#d9dbdc', metalness: .85, roughness: .25, side: T.DoubleSide }), 0, 0, 0, true, this.muoi); this.muoi.visible = false; this.scene.add(this.muoi);
+  }
+  /** Trang trí theo mùa: đồ treo thay đèn thả, cụm lớn trên kệ, đồ nhỏ trên bàn. Ảnh tải sau, thiếu ảnh thì quầy vẫn chạy. */
+  trangTri(n) {
+    const dat = (ten, rong, nghieng, x, y, z, treo) => TT.tam(`${mua.id}-${ten}`, rong, nghieng, treo).then(o => { o.position.set(x, y, z); this.scene.add(o); this.wake(); }).catch(() => {});
+    for (let i = 0; i < n; i++) { const x = i * D; dat('den', 1.35, 20, x - 3, 5.1, -4.6, true); dat('den', 1.05, 20, x + 4.25, 5.1, -4.6, true); dat('canh', 3.1, 25, x - 1.9, 1.62, -6.2); dat('ban', 1.5, 48, x - 3.5, .03, 1.5); dat('ban', 1.25, 48, x + 3.5, .03, 1); }
   }
   /** Bày khay cho quầy i. Quầy ở hai đầu chỉ để nhìn. Món ít thì bày thêm khay trùng cho đầy tủ, như quầy thật. */
   bay(i) {
@@ -146,7 +160,7 @@ export class Quay extends View {
   /** Mở màn: Tokki phóng ra, tay bưng tô, đặt lên bàn. */
   async vao() {
     const k = this.tokki, p = k.o.position; this.bay(0); this.shot = this.goc(); this.keo(0); this.to = new T.Group(); const { o, area, la } = this.cuon ? K.manh() : K.bowl(); this.area = area; this.la = la; this.ruot = new T.Group(); this.to.scale.setScalar(this.co); this.to.add(o, this.ruot); if (la) this.to.add(la); this.scene.add(this.to); this.to.position.set(6.5, .9, -1.2);
-    k.feel('joy'); this.phong(0, .55); await this.tween(.55, t => { this.to.position.set(p.x, .9 + .25 * Math.sin(t * 9), lerp(-1.6, 0, t)); }, t => t); await this.tween(.2, t => { this.to.position.set(0, .9 * (1 - t), 0); }, t => t * t); this.dap(); this.khoi.phut(0, .15, 2, 6, .9); this.khoi.phut(0, .15, -1.4, 5, .9); k.play('cheer', true); k.feel('happy', 2); this.bay(1); this.bay(-1);
+    k.feel('joy'); this.phong(0, .55); await this.tween(.55, t => { this.to.position.set(p.x, .9 + .25 * Math.sin(t * 9), lerp(-1.6, 0, t)); }, t => t); await this.tween(.2, t => { this.to.position.set(0, .9 * (1 - t), 0); }, t => t * t); this.dap(); this.khoi.phut(0, .15, 2, 6, .9); this.khoi.phut(0, .15, -1.4, 5, .9); k.play('cheer', true); k.feel('happy', 2); this.bay(1); this.bay(-1); if (k.act.mua) this.wait(1.5).then(() => this.phan('mua'));
   }
   dap() { this.tween(.32, t => { const s = 1 + .07 * Math.sin(t * Math.PI * 2) * (1 - t); this.to.scale.set(this.co / s ** .5, this.co * s, this.co / s ** .5); }, t => t); }
   keo(x) { this.sun.position.x = x - 4.5; this.sun.target.position.set(x, 0, .6); this.sun.shadow.needsUpdate = true; }
@@ -166,7 +180,7 @@ export class Quay extends View {
   dong(ds, tay) { this.muon = ds.filter(d => d.look); if (!tay || calm || this.xong) this.ganNgay(); else this.lam(); this.wake(); }
   khac() { const con = new Set(this.muon.map(d => d.ma)); for (const [ma, m] of this.mieng) if (!con.has(ma)) return { ra: ma, m }; const d = this.muon.find(q => !this.mieng.has(q.ma)); return d && { vao: d }; }
   ganNgay() { this.lan++; this.muoi.visible = false; this.dangLam = false; for (let v; (v = this.khac());) if (v.ra) { this.mieng.delete(v.ra); this.vut(v.m.k); } else this.tha(v.vao, calm || this.xong ? 9 : 0, true); this.xep(); if (this.xong && this.cuon) this.cuonLai(true); }
-  async lam() { if (this.dangLam) return; this.dangLam = true; const lan = this.lan; for (let v; lan === this.lan && (v = this.khac());) await (v.ra ? this.layRa(v, lan) : this.boVao(v.vao, lan)); if (lan === this.lan) { this.dangLam = false; await this.phong(this.quay[this.i].x); } }
+  async lam() { if (this.dangLam) return; this.dangLam = true; this.xuong(); const lan = this.lan; for (let v; lan === this.lan && (v = this.khac());) await (v.ra ? this.layRa(v, lan) : this.boVao(v.vao, lan)); if (lan === this.lan) { this.dangLam = false; await this.phong(this.quay[this.i].x); } }
   /** Gỡ khỏi tô và trả bộ nhớ hình. Mẫu glb dùng chung thì giữ lại. */
   vut(k) { this.ruot.remove(k.o); k.o.traverse(o => { if (o.isMesh && !o.material.map) { o.geometry.dispose(); o.dispose?.(); } }); }
   /** Cho món rơi vào tô. `gom` = còn món khác vào cùng lúc, để người gọi xếp chỗ một lần. */
@@ -216,7 +230,11 @@ export class Quay extends View {
   khoa(ds) {
     for (const [key, q] of this.khay) { const tat = ds.has(key.split(':')[1]); if (tat === q.het) continue; q.het = tat; q.nap ??= q.o.map(({ x, z }) => { const g = new T.Group(); this.them(new T.BoxGeometry(1.72, .09, 1.48), inox, 0, 0, 0, true, g); this.them(new T.BoxGeometry(.5, .12, .12), new T.MeshStandardMaterial({ color: '#2a2422', roughness: .5 }), 0, .1, 0, true, g); g.position.set(x, 1.4, z); g.visible = false; this.scene.add(g); return g; }); for (const g of q.nap) { g.visible = true; this.tween(.25, t => { g.position.y = tat ? lerp(1.4, .03, t * t) : lerp(.03, 1.8, t); }).then(() => { g.visible = q.het; }); } } this.sun.shadow.needsUpdate = true; this.wake();
   }
-  phan(what) { const k = this.tokki, p = k.o.position, R = { thich: ['love', 'nod', 'heart'], cay: ['hot', 'shake', 'drop'], khong: ['shock', 'shake', 'bang'], choc: [any(['joy', 'love', 'shock']), 'poke', 'heart'], moi: ['sell', 'present', 'star'] }[what]; if (!R || this.dangLam) return; k.feel(R[0], 1.8); k.play(R[1], true); this.sparks.emit(R[2], V(p.x + .3, p.y + 3.4, p.z + 1.2), 4); }
+  /** Đang diễn trên bục mà có việc thì bước xuống ngay. */
+  xuong() { const p = this.tokki.o.position, y = p.y; if (y <= SAN + .01) return; const lan = this.buc = (this.buc ?? 0) + 1; this.tween(.15, t => { if (lan === this.buc) p.y = lerp(y, SAN, t); }); }
+  phan(what) {
+    if (what === 'mua') { const k = this.tokki, p = k.o.position; if (!k.act.mua || this.dangLam || calm) return; k.feel({ 'tinh-nhan': 'love', halloween: 'shout', tet: 'happy', 'nha-giao': 'happy' }[mua.id] ?? 'joy', 2.8); const giay = k.play('mua', true), len = ++this.buc || (this.buc = 1), y = t => { if (len === this.buc) p.y = SAN + .68 * t; }; this.tween(.28, y).then(() => this.wait(giay - .45)).then(() => this.tween(.3, t => y(1 - t))); this.wait(giay * .42).then(() => this.sparks.emit(this.sparks.map.mua ? 'mua' : 'star', V(p.x + .2, p.y + 3.6, p.z + 1.2), 6, { spread: 2.3, size: .42, life: 1.7 })); return; }
+    const k = this.tokki, p = k.o.position, R = { thich: ['love', 'nod', 'heart'], cay: ['hot', 'shake', 'drop'], khong: ['shock', 'shake', 'bang'], choc: [any(['joy', 'love', 'shock']), 'poke', 'heart'], moi: ['sell', 'present', 'star'] }[what]; if (!R || this.dangLam) return; k.feel(R[0], 1.8); k.play(R[1], true); this.sparks.emit(R[2], V(p.x + .3, p.y + 3.4, p.z + 1.2), 4); }
   noi(giay) { this.tokki.say(giay); }
   nong(n) { this.tokki.heatTo = [0, .08, .22, .5, 1][n]; this.wake(); }
   /** Màn cuối: máy quay lại gần, tô xoay chậm khoe món. */
