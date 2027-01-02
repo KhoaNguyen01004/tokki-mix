@@ -171,7 +171,7 @@ export class Quay extends View {
   }
   /** Sang quầy i: tô trượt trên bàn, máy quay và Tokki phóng theo. */
   async toi(i) {
-    if (i === this.i && !this.xong) return; this.ganNgay(); this.i = i; this.xong = false; this.moRa(); this.bay(i); const x = this.quay[i].x, x0 = this.to.position.x, k = this.tokki; this.keo(x); if (Math.abs(x - x0) > D * 1.5) k.o.position.x = x + Math.sign(x0 - x) * D;
+    if (i === this.i && !this.xong) return; this.xuong(); this.ganNgay(); this.i = i; this.xong = false; this.moRa(); this.bay(i); const x = this.quay[i].x, x0 = this.to.position.x, k = this.tokki; this.keo(x); if (Math.abs(x - x0) > D * 1.5) k.o.position.x = x + Math.sign(x0 - x) * D;
     k.feel('joy', 1); this.phong(x, .7); this.moveCam(this.goc(), .8); await this.tween(.8, t => { this.to.position.x = lerp(x0, x, t); this.to.rotation.z = Math.sin(t * Math.PI) * .06 * Math.sign(x0 - x); }, ease.inOut); this.to.rotation.z = 0; if (this.i === i) { this.sun.shadow.needsUpdate = true; this.bay(i + 1); this.bay(i - 1); }
   }
 
@@ -238,7 +238,7 @@ export class Quay extends View {
   noi(giay) { this.tokki.say(giay); }
   nong(n) { this.tokki.heatTo = [0, .08, .22, .5, 1][n]; this.wake(); }
   /** Màn cuối: máy quay lại gần, tô xoay chậm khoe món. */
-  async khoe() { this.ganNgay(); this.xong = true; if (this.cuon) this.cuonLai(); const k = this.tokki; this.phong(this.to.position.x); k.feel('wow'); k.play('cheer', true); this.sparks.emit('heart', V(this.to.position.x, 2.4, 0), 9); await this.moveCam(this.goc(true), .8); }
+  async khoe() { this.xuong(); this.ganNgay(); this.xong = true; if (this.cuon) this.cuonLai(); const k = this.tokki; this.phong(this.to.position.x); k.feel('wow'); k.play('cheer', true); this.sparks.emit('heart', V(this.to.position.x, 2.4, 0), 9); await this.moveCam(this.goc(true), .8); }
   cham(cx, cy) {
     const b = this.canvas.getBoundingClientRect(), p = this.tokki.o.position; this.ray.setFromCamera(new T.Vector2((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2), this.cam);
     for (const [key, q] of this.khay) if (+key.split(':')[0] === this.i && q.o.some(({ x, z }) => this.ray.ray.intersectsSphere(new T.Sphere(V(x, -.1, z), .8)))) return { ma: key.split(':')[1] };
