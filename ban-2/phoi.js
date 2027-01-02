@@ -43,7 +43,7 @@ function noi(chu, nut, lam) { const h = $('noi'); if (!h) return; h.firstElement
 function moiMon() {
   if (cuoi() || Date.now() - cham < 8000 || document.hidden || document.querySelector('dialog[open]')) return; cham = Date.now() + 6000; const b = buoc(), co = pick.chon[b.id]; if (co.length >= b.nhieu) return noi(`Xong quầy ${b.ten.toLowerCase()} rồi, đi tiếp nha?`, 'Đi tiếp', () => toi(i + 1));
   const con = b.chon.filter(o => !co.includes(L.maOf(o)) && !khoaVi(o)), uu = con.filter(o => mon.goi_y[b.id].includes(L.maOf(o))), o = (uu.length ? uu : con)[Math.random() * (uu.length || con.length) | 0]; if (!o) return;
-  if (mua && canh && ++luotMua % 2) { canh.phan('mua'); return noi(nhat(mua.noi.choc)); } // mùa lễ: xen kẽ diễn trò và mời món
+  if (mua && canh && ++luotMua % 5 === 0) { canh.phan('mua'); return noi(nhat(mua.noi.choc)); } // mùa lễ: lâu lâu mới tự diễn, khỏi rối mắt
   canh?.phan('moi'); noi(n(o.id).moi ?? `${tenOf(o)} hợp với món này lắm nha.`, `Lấy ${ha(tenOf(o))}`, () => chon(L.maOf(o)));
 }
 

@@ -141,7 +141,7 @@ export class Quay extends View {
   }
   /** Trang trí theo mùa: đồ treo thay đèn thả, cụm lớn trên kệ, đồ nhỏ trên bàn. Ảnh tải sau, thiếu ảnh thì quầy vẫn chạy. */
   trangTri(n) {
-    const dat = (ten, rong, nghieng, x, y, z, treo) => TT.tam(`${mua.id}-${ten}`, rong, nghieng, treo).then(o => { o.position.set(x, y, z); this.scene.add(o); this.wake(); }).catch(() => {});
+    const dat = (ten, rong, nghieng, x, y, z, treo) => TT.tam(`${mua.id}-${ten}`, rong, nghieng, treo).then(o => { o.position.set(x, y, z); this.scene.add(o); o.updateMatrixWorld(true); o.traverse(m => { m.matrixAutoUpdate = false; }); this.wake(); }).catch(() => {}); // đứng yên thì khỏi tính lại mỗi khung hình
     for (let i = 0; i < n; i++) { const x = i * D; dat('den', 1.35, 20, x - 3, 5.1, -4.6, true); dat('den', 1.05, 20, x + 4.25, 5.1, -4.6, true); dat('canh', 3.1, 25, x - 1.9, 1.62, -6.2); dat('ban', 1.5, 48, x - 3.5, .03, 1.5); dat('ban', 1.25, 48, x + 3.5, .03, 1); }
   }
   /** Bày khay cho quầy i. Quầy ở hai đầu chỉ để nhìn. Món ít thì bày thêm khay trùng cho đầy tủ, như quầy thật. */
